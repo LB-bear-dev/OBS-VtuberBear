@@ -13,8 +13,15 @@
   <property name="windowTitle">
    <string>Character Editor</string>
   </property>
-  <widget class="QWidget" name="centralwidget"/>
+  <widget class="CharacterControlEditor::ScreenRenderWidget" name="centralwidget"/>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CharacterControlEditor::ScreenRenderWidget</class>
+   <extends>QWidget</extends>
+   <header>Editor/ScreenRenderWidget.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

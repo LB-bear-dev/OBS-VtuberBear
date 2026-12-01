@@ -116,6 +116,8 @@ target_sources(
     src/Editor/CharacterEditorWindow.cpp
     src/Editor/CharacterEditorWindow.h
     src/Editor/CharacterEditorWindow.ui
+    src/Editor/ScreenRenderWidget.cpp
+    src/Editor/ScreenRenderWidget.h
     src/PCH.h
     src/plugin-macros.h
     src/plugin-main.cpp
