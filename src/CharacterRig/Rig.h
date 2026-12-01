@@ -43,9 +43,6 @@ struct RigSlot
 	// Logic that describes how this slot changes between different values.
 	std::vector<SlotRule> Rules;
 
-	// If the rules fall through, this is what this slot will end up with
-	StrId Default;
-
 	bool operator==(const RigSlot&) const = default;
 };
 

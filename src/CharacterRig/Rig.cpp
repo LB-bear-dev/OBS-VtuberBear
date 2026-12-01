@@ -81,11 +81,6 @@ SlotValues Rig::EvaluateSlots(const AttributeMap& Attributes) const
 				break;
 			}
 		}
-
-		if(!Slot.Default.empty())
-		{
-			EvaluatedSlots.try_emplace(Slot.Name, Slot.Default);
-		}
 	}
 
 	return EvaluatedSlots;

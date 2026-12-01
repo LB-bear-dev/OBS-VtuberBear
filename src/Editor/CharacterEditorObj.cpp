@@ -32,6 +32,11 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	CharacterEditorObj EditorCharacter;
 	EditorCharacter.Name = CharacterName;
 	
+	Style NewStyle;
+	NewStyle.Name = u8"Default";
+	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
+	EditorCharacter.Data.Styles.emplace_back(std::move(NewStyle));
+	
 	return EditorCharacter;
 }
 
