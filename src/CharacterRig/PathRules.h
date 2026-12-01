@@ -1,6 +1,7 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #pragma once
 #include <optional>
+#include <vector>
 #include "CharacterControlCore/CoreTypes.h"
 
 namespace CharacterControlOBS
@@ -12,17 +13,23 @@ std::optional<FilePath> ResolveInsideFolder(FilePathRef Folder, StrRef Path);
 
 Str LogPath(FilePathRef Path);
 
-FilePath RigsFolder(FilePathRef Root);
+FilePath GetContentRoot();
 
-FilePath CharactersFolder(FilePathRef Root);
+FilePath GetSharedRigsFolder();
 
-std::optional<FilePath> CharacterFolder(FilePathRef Root, StrRef Name);
+FilePath GetCharactersFolder();
 
-FilePath DefaultCharacterFolder(FilePathRef Root);
+std::optional<FilePath> GetCharacterFolder(StrRef Name);
+
+FilePath GetDefaultCharacterFolder();
 
 FilePath CharacterFilePath(FilePathRef Folder);
 
 bool HasCharacterFile(FilePathRef Folder);
 
-std::optional<FilePath> FindRigPath(FilePathRef Root, StrRef CharacterName, StrRef RigName);
+std::vector<Str> FindCharacterNames();
+
+FilePath RigFilePath(FilePathRef Folder, StrRef RigName);
+
+std::optional<FilePath> GetRigFolder(StrRef CharacterName, StrRef RigName);
 }

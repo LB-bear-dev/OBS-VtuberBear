@@ -21,20 +21,21 @@ std::map<FilePath, std::shared_ptr<const Rig>> LoadedRigs;
 std::map<Str, std::shared_ptr<const CharacterFile>> LoadedCharacters;
 }
 
-bool RigRef::Load(FilePathRef Root, StrRef CharacterName)
+bool RigRef::Load(StrRef CharacterName)
 {
-	if(const std::optional<FilePath> FoundRigPath = FindRigPath(Root, CharacterName, Name); FoundRigPath.has_value())
+	if(const std::optional<FilePath> FoundRigFolder = GetRigFolder(CharacterName, Name); FoundRigFolder.has_value())
 	{
-		auto [FoundRig, Added] = LoadedRigs.try_emplace(*FoundRigPath);
+		const FilePath FoundRigPath = RigFilePath(*FoundRigFolder, Name);
+		auto [FoundRig, Added] = LoadedRigs.try_emplace(FoundRigPath);
 
 		if(Added)
 		{
-			FoundRig->second = std::make_shared<const Rig>(Rig::Load(*FoundRigPath));
+			FoundRig->second = std::make_shared<const Rig>(Rig::Load(FoundRigPath));
 		}
 
 		LoadedRig = FoundRig->second;
 
-		INFO_("Loaded Rig \"%s\" from path \"%s\"", Name.c_str(), FoundRigPath->c_str());
+		INFO_("Loaded Rig \"%s\" from path \"%s\"", Name.c_str(), LogPath(FoundRigPath).c_str());
 		return true;
 	}
 
@@ -42,11 +43,11 @@ bool RigRef::Load(FilePathRef Root, StrRef CharacterName)
 	return false;
 }
 
-CharacterFile CharacterFile::Load(FilePathRef Root, StrRef Name)
+CharacterFile CharacterFile::Load(StrRef Name)
 {
 	CharacterFile Character;
 
-	const std::optional<FilePath> Folder = CharacterFolder(Root, Name);
+	const std::optional<FilePath> Folder = GetCharacterFolder(Name);
 	if(!Folder)
 	{
 		ERROR_("\"%s\" is not a valid character name.", Name.c_str());
@@ -72,25 +73,19 @@ CharacterFile CharacterFile::Load(FilePathRef Root, StrRef Name)
 
 	for(auto& RigRef : Character.Rigs)
 	{
-		RigRef.Load(Root, Name);
+		RigRef.Load(Name);
 	}
 
 	return Character;
 }
 
-void CharacterFile::LoadAll(FilePathRef Root)
+void CharacterFile::LoadAll()
 {
 	LoadedCharacters.clear();
 
-	std::error_code Error;
-	for(const auto& Entry : std::filesystem::directory_iterator(CharactersFolder(Root), Error))
+	for(StrRef Name : FindCharacterNames())
 	{
-		const FilePath& Folder = Entry.path();
-		if(HasCharacterFile(Folder))
-		{
-			StrRef Name = LogPath(Folder.filename());
-			LoadedCharacters[Name] = std::make_shared<const CharacterFile>(Load(Root, Name));
-		}
+		LoadedCharacters[Name] = std::make_shared<const CharacterFile>(Load(Name));
 	}
 }
 

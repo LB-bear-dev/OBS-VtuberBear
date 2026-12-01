@@ -2,6 +2,40 @@
 #include "CharacterRig/PathRules.h"
 #include <filesystem>
 #include <vector>
+#include <util/base.h>
+#include "CharacterControlCore/Messaging.h"
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <Windows.h>
+#include <ShlObj.h>
+
+namespace
+{
+FilePath RigsFolder(FilePathRef Folder)
+{
+	return Folder / "Rigs";
+}
+
+FilePath FindContentRoot()
+{
+	FilePath Root;
+
+	PWSTR Documents = nullptr;
+	const HRESULT Result = SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, &Documents);
+	if(SUCCEEDED(Result))
+	{
+		Root = FilePath(Documents) / "VTuberBear";
+	}
+	else
+	{
+		ERROR_("Cannot find the Documents folder");
+	}
+
+	CoTaskMemFree(Documents);
+	return Root;
+}
+}
 
 std::optional<FilePath> CharacterControlOBS::ResolveInsideFolder(FilePathRef Folder, StrRef Path)
 {
@@ -22,24 +56,30 @@ Str CharacterControlOBS::LogPath(FilePathRef Path)
 	return {Utf8.begin(), Utf8.end()};
 }
 
-FilePath CharacterControlOBS::RigsFolder(FilePathRef Root)
+FilePath CharacterControlOBS::GetContentRoot()
 {
-	return Root / "Rigs";
+	static const FilePath Root = FindContentRoot();
+	return Root;
 }
 
-FilePath CharacterControlOBS::CharactersFolder(FilePathRef Root)
+FilePath CharacterControlOBS::GetSharedRigsFolder()
 {
-	return Root / "Characters";
+	return RigsFolder(GetContentRoot());
 }
 
-std::optional<FilePath> CharacterControlOBS::CharacterFolder(FilePathRef Root, StrRef Name)
+FilePath CharacterControlOBS::GetCharactersFolder()
 {
-	return ResolveInsideFolder(CharactersFolder(Root), Name);
+	return GetContentRoot() / "Characters";
 }
 
-FilePath CharacterControlOBS::DefaultCharacterFolder(FilePathRef Root)
+std::optional<FilePath> CharacterControlOBS::GetCharacterFolder(StrRef Name)
 {
-	return CharactersFolder(Root) / DefaultCharacterName;
+	return ResolveInsideFolder(GetCharactersFolder(), Name);
+}
+
+FilePath CharacterControlOBS::GetDefaultCharacterFolder()
+{
+	return GetCharactersFolder() / DefaultCharacterName;
 }
 
 FilePath CharacterControlOBS::CharacterFilePath(FilePathRef Folder)
@@ -53,24 +93,43 @@ bool CharacterControlOBS::HasCharacterFile(FilePathRef Folder)
 	return is_regular_file(CharacterFilePath(Folder), Error);
 }
 
-std::optional<FilePath> CharacterControlOBS::FindRigPath(FilePathRef Root, StrRef CharacterName, StrRef RigName)
+std::vector<Str> CharacterControlOBS::FindCharacterNames()
 {
-	const Str FileName = RigName + u8".Json";
+	std::vector<Str> Names;
 
+	std::error_code Error;
+	for(const auto& Entry : std::filesystem::directory_iterator(GetCharactersFolder(), Error))
+	{
+		if(HasCharacterFile(Entry.path()))
+		{
+			Names.push_back(Entry.path().filename().u8string());
+		}
+	}
+
+	return Names;
+}
+
+FilePath CharacterControlOBS::RigFilePath(FilePathRef Folder, StrRef RigName)
+{
+	return Folder / (RigName + u8".Json");
+}
+
+std::optional<FilePath> CharacterControlOBS::GetRigFolder(StrRef CharacterName, StrRef RigName)
+{
 	std::vector<FilePath> SearchFolders;
-	if(const std::optional<FilePath> Character = CharacterFolder(Root, CharacterName))
+	if(const std::optional<FilePath> Character = GetCharacterFolder(CharacterName))
 	{
 		SearchFolders.push_back(RigsFolder(*Character));
 	}
 
-	SearchFolders.push_back(RigsFolder(Root));
+	SearchFolders.push_back(GetSharedRigsFolder());
 
 	for(FilePathRef Folder : SearchFolders)
 	{
-		const std::optional<FilePath> Path = ResolveInsideFolder(Folder, FileName);
+		const std::optional<FilePath> Path = ResolveInsideFolder(Folder, RigName + u8".Json");
 		if(std::error_code Error; Path && is_regular_file(*Path, Error))
 		{
-			return Path->lexically_normal();
+			return Folder.lexically_normal();
 		}
 	}
 

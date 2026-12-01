@@ -113,6 +113,8 @@ target_sources(
     src/Characters/CharacterSource.h
     src/Editor/CharacterEditor.cpp
     src/Editor/CharacterEditor.h
+    src/Editor/CharacterEditorObj.cpp
+    src/Editor/CharacterEditorObj.h
     src/Editor/CharacterEditorWindow.cpp
     src/Editor/CharacterEditorWindow.h
     src/Editor/CharacterEditorWindow.ui

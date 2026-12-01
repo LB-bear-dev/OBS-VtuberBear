@@ -16,7 +16,7 @@ struct RigRef
 
 	std::shared_ptr<const Rig> LoadedRig;
 
-	bool Load(FilePathRef Root, StrRef CharacterName);
+	bool Load(StrRef CharacterName);
 
 	bool operator==(const RigRef& Other) const
 	{
@@ -26,6 +26,9 @@ struct RigRef
 
 struct CharacterFile
 {
+	// Holds any rig changes that are specific to this character and not shared.
+	Rig LocalRig;
+
 	// The files that compose the available layers and slots, and the conditions that choose which slots are
 	// active based on attributes. Rigs are allowed to be composed out of multiple files, so you could make rigs
 	// for particular features and compose them together to get the final set of functionality
@@ -40,9 +43,9 @@ struct CharacterFile
 	// to apply an image. If a layer ends up with a slot no active style fills, the layer will have no image.
 	std::vector<Style> Styles;
 
-	static CharacterFile Load(FilePathRef Root, StrRef Name);
+	static CharacterFile Load(StrRef Name);
 
-	static void LoadAll(FilePathRef Root);
+	static void LoadAll();
 
 	bool Save(FilePathRef Folder) const;
 
