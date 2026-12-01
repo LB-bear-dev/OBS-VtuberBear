@@ -21,10 +21,11 @@ public:
 	~CharacterEditorWindow() override;
 
 private:
-	void ChooseCharacter();
+	void OpenCharacter();
+	void NewCharacter();
 	void SaveCharacter() const;
 
 	std::unique_ptr<Ui::CharacterEditorWindow> QtUi;
-	std::optional<CharacterEditorObj> Document;
+	std::optional<CharacterEditorObj> EditorCharacter;
 };
 }

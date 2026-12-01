@@ -93,6 +93,9 @@ bool CharacterFile::Save(FilePathRef Folder) const
 {
 	const FilePath Path = CharacterFilePath(Folder);
 
+	std::error_code Ec;
+	std::filesystem::create_directories(Folder, Ec);
+
 	std::string FileContents;
 	if(const auto Error = glz::write<glz::opts{.minified = true}>(*this, FileContents))
 	{

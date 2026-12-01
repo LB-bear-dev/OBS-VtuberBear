@@ -20,10 +20,19 @@
      <string>&amp;File</string>
     </property>
     <addaction name="actionOpenCharacter"/>
-    <addaction name="actionSave"/>
+    <addaction name="actionNewCharacter"/>
+    <addaction name="actionSaveCharacter"/>
    </widget>
    <addaction name="menuFile"/>
   </widget>
+  <action name="actionNewCharacter">
+   <property name="text">
+    <string>&amp;New Character...</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+N</string>
+   </property>
+  </action>
   <action name="actionOpenCharacter">
    <property name="text">
     <string>&amp;Open Character...</string>
@@ -32,7 +41,7 @@
     <string>Ctrl+O</string>
    </property>
   </action>
-  <action name="actionSave">
+  <action name="actionSaveCharacter">
    <property name="text">
     <string>&amp;Save</string>
    </property>

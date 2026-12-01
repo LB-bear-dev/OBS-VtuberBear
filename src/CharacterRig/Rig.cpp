@@ -46,6 +46,9 @@ bool Rig::Save(FilePathRef Path) const
 	}
 
 	INFO_("Rig data %s created successfully", LogPath(Path).c_str());
+	
+	std::error_code Ec;
+	std::filesystem::create_directories(Path.parent_path(), Ec);
 
 	std::ofstream File(Path, std::ios::binary);
 	if(!(File << FileContents))

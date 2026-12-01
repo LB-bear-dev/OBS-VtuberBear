@@ -27,6 +27,14 @@ CharacterEditorObj CharacterEditorObj::Open(StrRef CharacterName)
 	return EditorCharacter;
 }
 
+CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
+{
+	CharacterEditorObj EditorCharacter;
+	EditorCharacter.Name = CharacterName;
+	
+	return EditorCharacter;
+}
+
 bool CharacterEditorObj::Save() const
 {
 	const std::optional<FilePath> Folder = GetCharacterFolder(Name);

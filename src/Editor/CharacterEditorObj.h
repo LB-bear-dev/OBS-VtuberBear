@@ -21,6 +21,7 @@ struct CharacterEditorObj
 	std::vector<RigEditorObj> Rigs;
 
 	static CharacterEditorObj Open(StrRef CharacterName);
+	static CharacterEditorObj New(StrRef CharacterName);
 
 	bool Save() const;
 };
