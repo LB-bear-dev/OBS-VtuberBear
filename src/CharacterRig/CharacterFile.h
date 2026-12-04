@@ -41,7 +41,9 @@ struct CharacterFile
 	// Mapping of this specific character's images to the rig. Sparse and partial implementations are accepted,
 	// in the way that multiple styles can be active at once, so a layer's slot will look through any active style
 	// to apply an image. If a layer ends up with a slot no active style fills, the layer will have no image.
-	std::vector<Style> Styles;
+	// Styles are grouped into priority groups. For each layer, the highest priority style wins. If there is a tie,
+	// the most recently activated style wins.
+	std::vector<StyleGroup> StyleGroups;
 
 	static CharacterFile Load(StrRef Name);
 
