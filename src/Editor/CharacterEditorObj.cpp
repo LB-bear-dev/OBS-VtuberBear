@@ -32,10 +32,19 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	CharacterEditorObj EditorCharacter;
 	EditorCharacter.Name = CharacterName;
 	
+	RigSlot DefaultSlot;
+	DefaultSlot.Name = DefaultSlotName;
+	DefaultSlot.When.emplace_back().Op = Condition::Operator::All;	
+	EditorCharacter.Data.LocalRig.Slots.emplace_back(std::move(DefaultSlot));
+	
 	Style NewStyle;
-	NewStyle.Name = u8"Default";
+	NewStyle.Name = DefaultStyleName;
 	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
-	EditorCharacter.Data.Styles.emplace_back(std::move(NewStyle));
+	
+	StyleGroup NewStyleGroup;
+	NewStyleGroup.Name = NewStyle.Name;
+	NewStyleGroup.Styles.emplace_back(std::move(NewStyle));
+	EditorCharacter.Data.StyleGroups.emplace_back(std::move(NewStyleGroup));
 	
 	return EditorCharacter;
 }

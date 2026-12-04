@@ -8,7 +8,8 @@
 
 namespace CharacterControlOBS
 {
-using SlotValues = std::map<StrId, StrId>;
+inline constexpr char8_t DefaultSlotName[] = u8"Default";
+using SlotValues = std::vector<StrId>;
 
 struct RigLayer
 {
@@ -18,22 +19,9 @@ struct RigLayer
 	// If any, should this layer be relative to any other layer?
 	StrId Parent;
 
-	// Which slot this layer is driven by
-	StrId Slot;
-
 	bool operator==(const RigLayer&) const = default;
 };
-
-struct SlotRule
-{
-	// What value
-	StrId Value;
-
-	// What needs to be true to set this value
-	Condition SlotCondition;
-
-	bool operator==(const SlotRule&) const = default;
-};
+using RigLayerList = std::vector<RigLayer>;
 
 struct RigSlot
 {
@@ -41,10 +29,11 @@ struct RigSlot
 	StrId Name;
 
 	// Logic that describes how this slot changes between different values.
-	std::vector<SlotRule> Rules;
+	std::vector<Condition> When;
 
 	bool operator==(const RigSlot&) const = default;
 };
+using RigSlotList = std::vector<RigSlot>;
 
 // Rigs are composed of layers and slots. Layers break up the visual into separate areas and slots define how those layers can change depending
 // on the state of the character.
@@ -52,11 +41,11 @@ struct Rig
 {
 	// Visual regions on the rig, like "body", "head", "hat" etc. They occupy space with a named purpose, and can form a hierarchy of child layers
 	// who are placed relative to the parent layers
-	std::vector<RigLayer> Layers;
+	RigLayerList Layers;
 
 	// Slots are names for states that layers could be in. "Speaking", "Joined", "Excited" etc. They are adjectives or verbs that can describe the
 	// state of the layers
-	std::vector<RigSlot> Slots;
+	RigSlotList Slots;
 
 	// Loads from disk and sets up rig file. Always tries to make the rig even if the data is incomplete/malformed
 	// If the file is totally unusable it will return a blank rig with no layers or slots

@@ -68,16 +68,16 @@ SlotValues Rig::EvaluateSlots(const AttributeMap& Attributes) const
 
 	for(const RigSlot& Slot : Slots)
 	{
-		if(EvaluatedSlots.contains(Slot.Name))
+		if(std::ranges::find(EvaluatedSlots, Slot.Name) != EvaluatedSlots.end())
 		{
 			continue;
 		}
 
-		for(const auto& [ConditionValue, SlotCondition] : Slot.Rules)
+		for(const auto& SlotCondition : Slot.When)
 		{
 			if(SlotCondition.Evaluate(Attributes))
 			{
-				EvaluatedSlots.emplace(Slot.Name, ConditionValue);
+				EvaluatedSlots.emplace_back(Slot.Name);
 				break;
 			}
 		}

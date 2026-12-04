@@ -9,6 +9,8 @@
 
 namespace CharacterControlOBS
 {
+inline constexpr char8_t DefaultStyleName[] = u8"Default";
+
 // Represents one discrete image. Could be a single file like a png, or a layer out of a PSD file.
 struct StyleImage
 {
@@ -20,6 +22,7 @@ struct StyleImage
 
 	bool operator==(const StyleImage&) const = default;
 };
+using StyleImageMap = std::map<StrId, StyleImage>;
 
 // Contains an image for any slots that would change the look of the layer
 // For instance you might have a "body" layer which would respond to "speaking" and "not speaking"
@@ -37,13 +40,12 @@ struct StyleLayer
 	// If it exists, where the placement point is relative to the image.
 	std::optional<b2Vec2> Pivot;
 
-	Str File;
-
 	// A mapping of all the images to each possible slot that could fill it. So this could be like "speaking" and "not speaking"
-	std::map<StrId, StyleImage> SlotImages;
+	StyleImageMap SlotImages;
 
 	bool operator==(const StyleLayer&) const = default;
 };
+using StyleLayerMap = std::map<StrId, StyleLayer>;
 
 // A style is one "look" for a character, and it is made of a sparse set of layers. They override layers
 // and map specific images to slots. Slots are basically events that happen while animations are playing,
@@ -53,12 +55,27 @@ struct Style
 	// The name of this look, used in display info
 	StrId Name;
 
-	std::map<StrId, StyleLayer> Layers;
+	// Which layers this style covers
+	StyleLayerMap Layers;
 
-	// Based on the available attributes for this character, should this style be activated?S
+	// Based on the available attributes for this character, should this style be activated?
 	// Every style that matches its conditions will be activated
 	Condition When;
 
 	bool operator==(const Style&) const = default;
+};
+using StyleList = std::vector<Style>;
+
+// Holds a list of styles that are all equal for priority. Styles in this group will replace each other on a first
+// come first serve basis, groups act as a bulk priority list in case you want some styles to supercede other styles
+struct StyleGroup
+{
+	// The group's name
+	StrId Name;
+	
+	// The styles in the groups
+	StyleList Styles;
+	
+	bool operator==(const StyleGroup&) const = default;
 };
 }
