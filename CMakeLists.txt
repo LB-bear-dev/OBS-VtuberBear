@@ -120,6 +120,7 @@ target_sources(
     src/Editor/CharacterEditorWindow.ui
     src/Editor/ScreenRenderWidget.cpp
     src/Editor/ScreenRenderWidget.h
+    src/Editor/Strings.h
     src/PCH.h
     src/plugin-macros.h
     src/plugin-main.cpp

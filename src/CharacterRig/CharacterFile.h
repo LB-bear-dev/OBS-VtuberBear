@@ -10,6 +10,8 @@
 
 namespace CharacterControlOBS
 {
+using CharacterNameAliases = std::map<StrId, std::vector<StrId>>;
+
 struct RigRef
 {
 	Str Name;
@@ -23,6 +25,7 @@ struct RigRef
 		return Name == Other.Name;
 	}
 };
+using RigRefList = std::vector<RigRef>;
 
 struct CharacterFile
 {
@@ -32,24 +35,28 @@ struct CharacterFile
 	// The files that compose the available layers and slots, and the conditions that choose which slots are
 	// active based on attributes. Rigs are allowed to be composed out of multiple files, so you could make rigs
 	// for particular features and compose them together to get the final set of functionality
-	std::vector<RigRef> Rigs;
+	RigRefList Rigs;
 
 	// A list of alternative names for the character. Think like Twitch name, Discord ID etc, whatever another
 	// attribute provider might need to like attributes it wants to set to a particular character.
-	std::map<StrId, std::vector<StrId>> Aliases;
+	CharacterNameAliases Aliases;
 
 	// Mapping of this specific character's images to the rig. Sparse and partial implementations are accepted,
 	// in the way that multiple styles can be active at once, so a layer's slot will look through any active style
 	// to apply an image. If a layer ends up with a slot no active style fills, the layer will have no image.
 	// Styles are grouped into priority groups. For each layer, the highest priority style wins. If there is a tie,
 	// the most recently activated style wins.
-	std::vector<StyleGroup> StyleGroups;
+	StyleGroupList StyleGroups;
 
 	static CharacterFile Load(StrRef Name);
 
 	static void LoadAll();
 
 	bool Save(FilePathRef Folder) const;
+	
+	Style* GetStyle(StrRef StyleName);
+	
+	RigLayer* GetRigLayer(StrRef LayerName) const;
 
 	bool operator==(const CharacterFile&) const = default;
 };

@@ -13,12 +13,12 @@ inline constexpr char8_t DefaultStyleName[] = u8"Default";
 
 // Represents one discrete image. Could be a single file like a png, or a layer out of a PSD file.
 struct StyleImage
-{
+{	
 	// Path to the image
 	Str File;
 
 	// If this is a PSD, which layer to use
-	StrId Layer;
+	std::optional<StrId> Layer;
 
 	bool operator==(const StyleImage&) const = default;
 };
@@ -30,13 +30,7 @@ using StyleImageMap = std::map<StrId, StyleImage>;
 // but every hat may never change due to slots changing. Pivots and offsets let you put a hat in the same spot on the character
 // and sync it if that spot moves on the character as it animates
 struct StyleLayer
-{
-	// If this should render by default
-	bool Hidden = false;
-
-	// Where this layer is relative to the rest of the character, relative to the pivot
-	b2Vec2 Offset{};
-
+{	
 	// If it exists, where the placement point is relative to the image.
 	std::optional<b2Vec2> Pivot;
 
@@ -78,4 +72,5 @@ struct StyleGroup
 	
 	bool operator==(const StyleGroup&) const = default;
 };
+using StyleGroupList = std::vector<StyleGroup>;
 }

@@ -7,23 +7,10 @@
 #include "CharacterRig/PathRules.h"
 #include "ui_CharacterEditorWindow.h"
 #include "CharacterControlCore/Messaging.h"
+#include "Editor/Strings.h"
 
 using namespace CharacterControlEditor;
 using namespace CharacterControlOBS;
-
-namespace
-{
-QString ToQString(StrRef Text)
-{
-	return QString::fromUtf8(reinterpret_cast<const char*>(Text.data()), static_cast<qsizetype>(Text.size()));
-}
-
-Str ToStr(const QString& Text)
-{
-	const QByteArray Utf8 = Text.toUtf8();
-	return Str(reinterpret_cast<const char8_t*>(Utf8.constData()), static_cast<size_t>(Utf8.size()));
-}
-}
 
 CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	: QMainWindow(Parent), QtUi(std::make_unique<Ui::CharacterEditorWindow>())

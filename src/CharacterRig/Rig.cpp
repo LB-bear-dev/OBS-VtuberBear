@@ -85,3 +85,19 @@ SlotValues Rig::EvaluateSlots(const AttributeMap& Attributes) const
 
 	return EvaluatedSlots;
 }
+
+RigLayer* Rig::GetLayer(const StrId& LayerName) const
+{
+	const auto FoundLayer = std::ranges::find_if(Layers.begin(), Layers.end(),
+		[&LayerName](const RigLayer& Lyr)
+		{
+			return Lyr.Name == LayerName;
+		});
+		
+	if(FoundLayer != Layers.end())
+	{
+		return const_cast<RigLayer*>(&*FoundLayer);
+	}
+	
+	return nullptr;
+}

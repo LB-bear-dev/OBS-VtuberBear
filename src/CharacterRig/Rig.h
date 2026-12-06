@@ -56,6 +56,8 @@ struct Rig
 
 	// Figure out which slots should be set on which layers, based on the attributes this rig has set on it
 	SlotValues EvaluateSlots(const AttributeMap& Attributes) const;
+	
+	RigLayer* GetLayer(const StrId& Name) const;
 
 	bool operator==(const Rig&) const = default;
 };

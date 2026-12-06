@@ -1,20 +1,35 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
-#include "PCH.h"
 #include "Editor/CharacterEditorObj.h"
+#include "PCH.h"
+
+#include <span>
+#include <util/base.h>
+
+#include "plugin-macros.h"
+#include "CharacterControlCore/Messaging.h"
 #include "CharacterRig/PathRules.h"
 
 using namespace CharacterControlEditor;
 using namespace CharacterControlOBS;
+
+namespace
+{
+template <typename ContainerType>
+bool IndexInBounds(const ContainerType& Container, int Index)
+{
+	return Index >= 0 && static_cast<size_t>(Index) < std::size(Container);
+}
+}
 
 CharacterEditorObj CharacterEditorObj::Open(StrRef CharacterName)
 {
 	// load the character
 	CharacterEditorObj EditorCharacter;
 	EditorCharacter.Name = CharacterName;
-	EditorCharacter.Data = CharacterFile::Load(CharacterName);
+	EditorCharacter.Character = CharacterFile::Load(CharacterName);
 
 	// load any shared rigs
-	for(const RigRef& Ref : EditorCharacter.Data.Rigs)
+	for(const RigRef& Ref : EditorCharacter.Character.Rigs)
 	{
 		RigEditorObj& RigDoc = EditorCharacter.Rigs.emplace_back();
 		RigDoc.Name = Ref.Name;
@@ -36,7 +51,7 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	RigSlot DefaultSlot;
 	DefaultSlot.Name = DefaultSlotName;
 	DefaultSlot.When.emplace_back().Op = Condition::Operator::All;	
-	EditorCharacter.Data.LocalRig.Slots.emplace_back(std::move(DefaultSlot));
+	EditorCharacter.Character.LocalRig.Slots.emplace_back(std::move(DefaultSlot));
 	
 	Style NewStyle;
 	NewStyle.Name = DefaultStyleName;
@@ -45,7 +60,7 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	StyleGroup NewStyleGroup;
 	NewStyleGroup.Name = NewStyle.Name;
 	NewStyleGroup.Styles.emplace_back(std::move(NewStyle));
-	EditorCharacter.Data.StyleGroups.emplace_back(std::move(NewStyleGroup));
+	EditorCharacter.Character.StyleGroups.emplace_back(std::move(NewStyleGroup));
 	
 	return EditorCharacter;
 }
@@ -58,7 +73,7 @@ bool CharacterEditorObj::Save() const
 		return false;
 	}
 
-	bool AllSaved = Data.Save(*Folder);
+	bool AllSaved = Character.Save(*Folder);
 
 	for(const RigEditorObj& RigDoc : Rigs)
 	{
@@ -72,4 +87,116 @@ bool CharacterEditorObj::Save() const
 	}
 
 	return AllSaved;
+}
+
+namespace
+{
+// Look for the first name like "Layer X" where X is a number we don't have yet
+Str FindLayerName(const RigLayerList& Layers)
+{
+	int LayerNameIndex = 1;	
+	StrId LayerName = u8"Layer 1";
+	
+	for(size_t LayerIndex = 0; LayerIndex < Layers.size(); ++LayerIndex)
+	{
+		if(Layers[LayerIndex].Name == LayerName)
+		{
+			++LayerNameIndex;
+			LayerName = u8"Layer " + ToStr(std::to_string(LayerNameIndex));
+			// going to increment back to 0 immediately
+			LayerIndex = -1;
+		}
+	}
+	
+	return LayerName;
+}
+}
+
+int CharacterEditorObj::AddLayer(int Index)
+{
+	// sanitize
+	Index = std::clamp(Index, 0, static_cast<int>(Character.LocalRig.Layers.size()));
+	
+	RigLayer NewLayer;
+	NewLayer.Name = FindLayerName(Character.LocalRig.Layers);
+	Character.LocalRig.Layers.insert(Character.LocalRig.Layers.begin() + Index, std::move(NewLayer));
+		
+	return Index;
+}
+
+bool CharacterEditorObj::RemoveLayer(int Index)
+{
+	if(!IndexInBounds(Character.LocalRig.Layers, Index))
+	{
+		ERROR_("Index %d out of bounds, cannot remove layer", Index);
+		return false;
+	}
+	
+	Character.LocalRig.Layers.erase(Character.LocalRig.Layers.begin() + Index);
+	return true;
+}
+
+bool CharacterEditorObj::RenameLayer(StrIdRef OldName, StrIdRef NewName)
+{
+	RigLayer* RenamedLayer = Character.GetRigLayer(OldName);
+	if(!RenamedLayer)
+	{
+		ERROR_("Layer name %s does not exist, cannot rename layer", OldName.c_str());
+		return false;
+	}
+	
+	if(NewName.empty())
+	{
+		ERROR_("Layer name %s is empty, cannot rename layer", OldName.c_str());
+		return false;
+	}
+
+	if(Character.GetRigLayer(NewName))
+	{
+		ERROR_("Layer name %s already exists, cannot rename layer", NewName.c_str());
+		return false;
+	}
+	
+	RenamedLayer->Name = NewName;
+	
+	for(auto& [StyleGroupName, Styles] : Character.StyleGroups)
+	{
+		for(Style& RenameStyle : Styles)
+		{
+			if(RenameStyle.Layers.contains(OldName))
+			{
+				RenameStyle.Layers[NewName] = RenameStyle.Layers[OldName];			
+				RenameStyle.Layers.erase(OldName);
+			}
+		}
+	}
+	
+	return true;
+}
+
+bool CharacterEditorObj::MoveLayer(int Index, int NewIndex)
+{
+	if(!IndexInBounds(Character.LocalRig.Layers, Index) || 
+		!IndexInBounds(Character.LocalRig.Layers, NewIndex))
+	{
+		return false;
+	}
+	
+	RigLayer Item = std::move(Character.LocalRig.Layers[Index]);
+	Character.LocalRig.Layers.erase(Character.LocalRig.Layers.begin() + Index);
+	Character.LocalRig.Layers.insert(Character.LocalRig.Layers.begin() + NewIndex, std::move(Item));
+	return true;
+}
+
+bool CharacterEditorObj::SetLayerSlot(StrIdRef StyleName, StrIdRef LayerName, StrIdRef SlotName, StyleImage Image)
+{
+	Style* FoundStyle = Character.GetStyle(StyleName);
+	if(!FoundStyle)
+	{
+		ERROR_("Style name %s does not exist, cannot set slot", StyleName.c_str());
+		return false;
+	}
+	
+	FoundStyle->Layers[LayerName].SlotImages.insert_or_assign(SlotName, std::move(Image));
+	return true;
 }

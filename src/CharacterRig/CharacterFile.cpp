@@ -115,6 +115,46 @@ bool CharacterFile::Save(FilePathRef Folder) const
 	return true;
 }
 
+Style* CharacterFile::GetStyle(StrRef StyleName)
+{
+	for(auto& [Name, Styles] : StyleGroups)
+	{
+		auto FoundStyle = std::ranges::find_if(Styles.begin(), Styles.end(),
+			[&StyleName](const Style& Style)
+			{
+				return Style.Name == StyleName;
+			});
+		
+		if(FoundStyle != Styles.end())
+		{
+			return &*FoundStyle;
+		}
+	}
+	
+	return nullptr;
+}
+
+RigLayer* CharacterFile::GetRigLayer(StrRef LayerName) const
+{
+	for(auto& Rig : Rigs)
+	{
+		if(Rig.LoadedRig)
+		{
+			if(RigLayer* FoundLayer = Rig.LoadedRig->GetLayer(LayerName))
+			{
+				return FoundLayer;
+			}
+		}
+	}	
+	
+	if(RigLayer* FoundLayer = LocalRig.GetLayer(LayerName))
+	{
+		return FoundLayer;
+	}
+	
+	return nullptr;
+}
+
 std::shared_ptr<const CharacterFile> CharacterControlOBS::FindCharacterByName(StrRef Name)
 {
 	const auto Found = LoadedCharacters.find(Name);
