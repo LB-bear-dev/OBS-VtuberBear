@@ -43,6 +43,12 @@ struct CharacterEditorObj
 	
 	// Sets the image that goes with a slot in a layer
 	bool SetLayerSlot(StrIdRef StyleName, StrIdRef LayerName, StrIdRef SlotName, CharacterControlOBS::StyleImage Image);
+
+	// Add a layer override for a style. This is the layer list for a particular style which needs to match with layers on the rig
+	bool AddStyleLayer(StrIdRef StyleName, StrIdRef LayerName);
+	
+	// Remove a layer override for a style. This is the layer list for a particular style which needs to match with layers on the rig
+	bool RemoveStyleLayer(StrIdRef StyleName, StrIdRef LayerName);
 	
 	Str Name;
 	CharacterControlOBS::CharacterFile Character;

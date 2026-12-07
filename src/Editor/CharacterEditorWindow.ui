@@ -41,27 +41,81 @@
    <attribute name="dockWidgetArea">
     <number>1</number>
    </attribute>
-   <widget class="QWidget" name="rigDockContents">
-    <layout class="QVBoxLayout" name="rigDockLayout">
+   <widget class="CharacterControlEditor::RigPanel" name="rigPanel"/>
+  </widget>
+  <widget class="QDockWidget" name="stylesDock">
+   <property name="minimumSize">
+    <size>
+     <width>200</width>
+     <height>0</height>
+    </size>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="windowTitle">
+    <string>Styles</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="stylesDockContents">
+    <layout class="QVBoxLayout" name="stylesDockLayout">
      <item>
-      <widget class="QListWidget" name="layerList"/>
+      <widget class="QTreeWidget" name="styleTree">
+       <property name="headerHidden">
+        <bool>true</bool>
+       </property>
+       <column>
+        <property name="text">
+         <string>Style</string>
+        </property>
+       </column>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="styleLayersDock">
+   <property name="minimumSize">
+    <size>
+     <width>240</width>
+     <height>0</height>
+    </size>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="windowTitle">
+    <string>Style Layers</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="styleLayersDockContents">
+    <layout class="QVBoxLayout" name="styleLayersDockLayout">
+     <item>
+      <widget class="QListWidget" name="styleLayerList"/>
      </item>
      <item>
-      <layout class="QHBoxLayout" name="layerButtonsLayout">
+      <layout class="QHBoxLayout" name="styleLayerButtonsLayout">
        <item>
-        <widget class="QToolButton" name="addLayerButton">
+        <widget class="QToolButton" name="addStyleLayerButton">
          <property name="toolTip">
-          <string>Add layer</string>
+          <string>Add a rig layer to this style</string>
          </property>
          <property name="text">
           <string>+</string>
          </property>
+         <property name="popupMode">
+          <enum>QToolButton::InstantPopup</enum>
+         </property>
         </widget>
        </item>
        <item>
-        <widget class="QToolButton" name="removeLayerButton">
+        <widget class="QToolButton" name="removeStyleLayerButton">
          <property name="toolTip">
-          <string>Remove layer</string>
+          <string>Remove layer from this style</string>
          </property>
          <property name="text">
           <string>−</string>
@@ -69,27 +123,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QToolButton" name="moveLayerUpButton">
-         <property name="toolTip">
-          <string>Move layer up</string>
-         </property>
-         <property name="text">
-          <string>▲</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QToolButton" name="moveLayerDownButton">
-         <property name="toolTip">
-          <string>Move layer down</string>
-         </property>
-         <property name="text">
-          <string>▼</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <spacer name="layerButtonsSpacer">
+        <spacer name="styleLayerButtonsSpacer">
          <property name="orientation">
           <enum>Qt::Horizontal</enum>
          </property>
@@ -104,25 +138,11 @@
       </layout>
      </item>
      <item>
-      <widget class="QGroupBox" name="layerDetailsGroup">
+      <widget class="QGroupBox" name="styleLayerDetailsGroup">
        <property name="title">
         <string>Layer</string>
        </property>
-       <layout class="QFormLayout" name="layerDetailsLayout">
-        <item row="0" column="0">
-         <widget class="QLabel" name="layerNameLabel">
-          <property name="text">
-           <string>Name</string>
-          </property>
-          <property name="buddy">
-           <cstring>layerNameEdit</cstring>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="1">
-         <widget class="QLineEdit" name="layerNameEdit"/>
-        </item>
-       </layout>
+       <layout class="QFormLayout" name="styleLayerSlotsLayout"/>
       </widget>
      </item>
     </layout>
@@ -158,6 +178,11 @@
    <class>CharacterControlEditor::ScreenRenderWidget</class>
    <extends>QWidget</extends>
    <header>Editor/ScreenRenderWidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>CharacterControlEditor::RigPanel</class>
+   <extends>QWidget</extends>
+   <header>Editor/RigPanel.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

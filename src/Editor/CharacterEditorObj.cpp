@@ -204,3 +204,45 @@ bool CharacterEditorObj::SetLayerSlot(StrIdRef StyleName, StrIdRef LayerName, St
 	FoundStyle->Layers[LayerName].SlotImages.insert_or_assign(SlotName, std::move(Image));
 	return true;
 }
+
+bool CharacterEditorObj::AddStyleLayer(StrIdRef StyleName, StrIdRef LayerName)
+{
+	Style* FoundStyle = Character.GetStyle(StyleName);
+	if(!FoundStyle)
+	{
+		ERROR_("Style name %s does not exist, cannot add layer %s", StyleName.c_str(), LayerName.c_str());
+		return false;
+	}
+	
+	if(!Character.GetRigLayer(LayerName))
+	{
+		ERROR_("Character rig does not have layer %s, cannot add layer to style %s", LayerName.c_str(), StyleName.c_str());
+		return false;
+	}
+
+	if(!FoundStyle->Layers.try_emplace(LayerName).second)
+	{
+		WARN_("Style %s already has layer %s, not adding layer again", StyleName.c_str(), LayerName.c_str());
+		return false;
+	}
+
+	return true;
+}
+
+bool CharacterEditorObj::RemoveStyleLayer(StrIdRef StyleName, StrIdRef LayerName)
+{
+	Style* FoundStyle = Character.GetStyle(StyleName);
+	if(!FoundStyle)
+	{
+		ERROR_("Style name %s does not exist, cannot remove layer %s", StyleName.c_str(), LayerName.c_str());
+		return false;
+	}
+	
+	if(FoundStyle->Layers.erase(LayerName) == 0)
+	{
+		ERROR_("Style %s has no layer %s to remove", StyleName.c_str(), LayerName.c_str());
+		return false;
+	}
+
+	return true;
+}

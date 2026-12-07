@@ -118,6 +118,9 @@ target_sources(
     src/Editor/CharacterEditorWindow.cpp
     src/Editor/CharacterEditorWindow.h
     src/Editor/CharacterEditorWindow.ui
+    src/Editor/RigPanel.cpp
+    src/Editor/RigPanel.h
+    src/Editor/RigPanel.ui
     src/Editor/ScreenRenderWidget.cpp
     src/Editor/ScreenRenderWidget.h
     src/Editor/Strings.h
