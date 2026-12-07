@@ -21,9 +21,112 @@
     </property>
     <addaction name="actionOpenCharacter"/>
     <addaction name="actionNewCharacter"/>
-    <addaction name="actionSaveCharacter"/>
+   <addaction name="actionSaveCharacter"/>
+  </widget>
+  <addaction name="menuFile"/>
+ </widget>
+  <widget class="QDockWidget" name="rigDock">
+   <property name="minimumSize">
+    <size>
+     <width>240</width>
+     <height>0</height>
+    </size>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="windowTitle">
+    <string>Rig</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="QWidget" name="rigDockContents">
+    <layout class="QVBoxLayout" name="rigDockLayout">
+     <item>
+      <widget class="QListWidget" name="layerList"/>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="layerButtonsLayout">
+       <item>
+        <widget class="QToolButton" name="addLayerButton">
+         <property name="toolTip">
+          <string>Add layer</string>
+         </property>
+         <property name="text">
+          <string>+</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="removeLayerButton">
+         <property name="toolTip">
+          <string>Remove layer</string>
+         </property>
+         <property name="text">
+          <string>−</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="moveLayerUpButton">
+         <property name="toolTip">
+          <string>Move layer up</string>
+         </property>
+         <property name="text">
+          <string>▲</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="moveLayerDownButton">
+         <property name="toolTip">
+          <string>Move layer down</string>
+         </property>
+         <property name="text">
+          <string>▼</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="layerButtonsSpacer">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="layerDetailsGroup">
+       <property name="title">
+        <string>Layer</string>
+       </property>
+       <layout class="QFormLayout" name="layerDetailsLayout">
+        <item row="0" column="0">
+         <widget class="QLabel" name="layerNameLabel">
+          <property name="text">
+           <string>Name</string>
+          </property>
+          <property name="buddy">
+           <cstring>layerNameEdit</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLineEdit" name="layerNameEdit"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
    </widget>
-   <addaction name="menuFile"/>
   </widget>
   <action name="actionNewCharacter">
    <property name="text">

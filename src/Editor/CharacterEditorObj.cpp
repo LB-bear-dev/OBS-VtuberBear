@@ -53,6 +53,10 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	DefaultSlot.When.emplace_back().Op = Condition::Operator::All;	
 	EditorCharacter.Character.LocalRig.Slots.emplace_back(std::move(DefaultSlot));
 	
+	RigLayer DefaultLayer;
+	DefaultLayer.Name = DefaultLayerName;
+	EditorCharacter.Character.LocalRig.Layers.emplace_back(std::move(DefaultLayer));
+	
 	Style NewStyle;
 	NewStyle.Name = DefaultStyleName;
 	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;

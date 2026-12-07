@@ -9,6 +9,7 @@
 namespace CharacterControlOBS
 {
 inline constexpr char8_t DefaultSlotName[] = u8"Default";
+inline constexpr char8_t DefaultLayerName[] = u8"Default";
 using SlotValues = std::vector<StrId>;
 
 struct RigLayer

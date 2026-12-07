@@ -24,8 +24,27 @@ private:
 	void OpenCharacter();
 	void NewCharacter();
 	void SaveCharacter() const;
+	
+	// Re-adds all the layers from the file 
+	void RefreshLayerList();
+	// Empties the UI for the layer file
+	void ClearLayerDetails();
+	// Populates the layer details widget at the bottom
+	void ShowLayerDetails(StrIdRef SelectedLayerName);
+	void UpdateLayerButtons();
+
+	// Adds a layer to the character's local rig
+	void AddLayerClicked();
+	// Removes a layer from the local rig
+	void RemoveLayerClicked();
+	// Moves a layer up or down in the list. Up draws first, bottom most draws last.
+	void MoveLayerUpClicked();
+	void MoveLayerDownClicked();
+	// Carries name edits in the layer editor 
+	void LayerNameEdited();
 
 	std::unique_ptr<Ui::CharacterEditorWindow> QtUi;
 	std::optional<CharacterEditorObj> EditorCharacter;
+	StrId SelectedLayerName;
 };
 }
