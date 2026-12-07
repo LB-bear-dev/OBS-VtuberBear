@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StylesPanel</class>
+ <widget class="QWidget" name="StylesPanel">
+  <layout class="QVBoxLayout" name="stylesPanelLayout">
+   <item>
+    <widget class="QTreeWidget" name="styleTree">
+     <property name="headerHidden">
+      <bool>true</bool>
+     </property>
+     <column>
+      <property name="text">
+       <string>Style</string>
+      </property>
+     </column>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

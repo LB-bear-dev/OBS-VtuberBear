@@ -124,6 +124,9 @@ target_sources(
     src/Editor/ScreenRenderWidget.cpp
     src/Editor/ScreenRenderWidget.h
     src/Editor/Strings.h
+    src/Editor/StylesPanel.cpp
+    src/Editor/StylesPanel.h
+    src/Editor/StylesPanel.ui
     src/PCH.h
     src/plugin-macros.h
     src/plugin-main.cpp

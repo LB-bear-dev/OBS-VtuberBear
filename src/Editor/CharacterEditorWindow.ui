@@ -59,22 +59,7 @@
    <attribute name="dockWidgetArea">
     <number>2</number>
    </attribute>
-   <widget class="QWidget" name="stylesDockContents">
-    <layout class="QVBoxLayout" name="stylesDockLayout">
-     <item>
-      <widget class="QTreeWidget" name="styleTree">
-       <property name="headerHidden">
-        <bool>true</bool>
-       </property>
-       <column>
-        <property name="text">
-         <string>Style</string>
-        </property>
-       </column>
-      </widget>
-     </item>
-    </layout>
-   </widget>
+   <widget class="CharacterControlEditor::StylesPanel" name="stylesPanel"/>
   </widget>
   <widget class="QDockWidget" name="styleLayersDock">
    <property name="minimumSize">
@@ -183,6 +168,11 @@
    <class>CharacterControlEditor::RigPanel</class>
    <extends>QWidget</extends>
    <header>Editor/RigPanel.h</header>
+  </customwidget>
+  <customwidget>
+   <class>CharacterControlEditor::StylesPanel</class>
+   <extends>QWidget</extends>
+   <header>Editor/StylesPanel.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

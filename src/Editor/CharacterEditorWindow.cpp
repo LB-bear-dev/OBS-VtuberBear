@@ -9,6 +9,7 @@
 #include "ui_CharacterEditorWindow.h"
 #include "CharacterRig/PathRules.h"
 #include "Editor/RigPanel.h"
+#include "Editor/StylesPanel.h"
 #include "Editor/Strings.h"
 
 using namespace CharacterControlEditor;
@@ -28,6 +29,7 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	});
 
 	QtUi->rigPanel->SetCharacter(nullptr, StrId());
+	QtUi->stylesPanel->SetCharacter(nullptr);
 }
 
 CharacterEditorWindow::~CharacterEditorWindow() = default;
@@ -47,6 +49,7 @@ void CharacterEditorWindow::OpenCharacter()
 		EditorCharacter = CharacterEditorObj::Open(ToStr(OpenedCharacter));
 		
 		QtUi->rigPanel->SetCharacter(&*EditorCharacter, StrId());
+		QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
 		
 		setWindowTitle("Character Editor - " + OpenedCharacter);
 		statusBar()->showMessage(QString("Opened %1").arg(OpenedCharacter));
@@ -92,6 +95,7 @@ void CharacterEditorWindow::NewCharacter()
 	EditorCharacter = CharacterEditorObj::New(CharacterName);	
 	
 	QtUi->rigPanel->SetCharacter(&*EditorCharacter, DefaultLayerName);
+	QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
 	
 	setWindowTitle("Character Editor - " + ToQString(CharacterName));
 	
