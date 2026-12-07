@@ -24,15 +24,8 @@ private:
 	void OpenCharacter();
 	void NewCharacter();
 	void SaveCharacter() const;
-	
-	// Given a selected style, re-adds all the layers the style interacts with
-	void RefreshStyleLayers();
-	void ShowStyleLayerSlots();
-	
 
 	std::unique_ptr<Ui::CharacterEditorWindow> QtUi;
 	std::optional<CharacterEditorObj> EditorCharacter;
-	StrId SelectedStyleLayerName;
-	
 };
 }

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StyleLayersPanel</class>
+ <widget class="QWidget" name="StyleLayersPanel">
+  <layout class="QVBoxLayout" name="styleLayersPanelLayout">
+   <item>
+    <widget class="QListWidget" name="styleLayerList"/>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="styleLayerButtonsLayout">
+     <item>
+      <widget class="QToolButton" name="addStyleLayerButton">
+       <property name="toolTip">
+        <string>Add a rig layer to this style</string>
+       </property>
+       <property name="text">
+        <string>+</string>
+       </property>
+       <property name="popupMode">
+        <enum>QToolButton::InstantPopup</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="removeStyleLayerButton">
+       <property name="toolTip">
+        <string>Remove layer from this style</string>
+       </property>
+       <property name="text">
+        <string>−</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="styleLayerButtonsSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="styleLayerDetailsGroup">
+     <property name="title">
+      <string>Layer</string>
+     </property>
+     <layout class="QFormLayout" name="styleLayerSlotsLayout"/>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

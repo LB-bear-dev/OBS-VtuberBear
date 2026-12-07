@@ -27,14 +27,18 @@ public:
 
 Q_SIGNALS:
 	void StyleSelected(StrIdRef StyleName);
+	void StyleGroupSelected(StrIdRef GroupName);
 
 private:
 	// re-adds all the styles from the character
 	void RefreshStyleTree();
+	
+	// When a style item is selected
 	void StyleItemChanged(QTreeWidgetItem* Current);
 
 	std::unique_ptr<Ui::StylesPanel> QtUi;
 	CharacterEditorObj* EditorCharacter = nullptr;
-	StrId SelectedStyleName;
+	// Selects a style or a stylegroup, so we can't collide names between either.
+	StrId SelectedStyleGroupName;
 };
 }

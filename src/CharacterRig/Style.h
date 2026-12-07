@@ -10,6 +10,7 @@
 namespace CharacterControlOBS
 {
 inline constexpr char8_t DefaultStyleName[] = u8"Default";
+inline constexpr char8_t DefaultGroupStyleName[] = u8"DefaultGroup";
 
 // Represents one discrete image. Could be a single file like a png, or a layer out of a PSD file.
 struct StyleImage

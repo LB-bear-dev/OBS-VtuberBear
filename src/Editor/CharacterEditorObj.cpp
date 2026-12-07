@@ -62,7 +62,7 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
 	
 	StyleGroup NewStyleGroup;
-	NewStyleGroup.Name = NewStyle.Name;
+	NewStyleGroup.Name = DefaultGroupStyleName;
 	NewStyleGroup.Styles.emplace_back(std::move(NewStyle));
 	EditorCharacter.Character.StyleGroups.emplace_back(std::move(NewStyleGroup));
 	
