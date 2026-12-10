@@ -9,6 +9,11 @@ namespace Ui
 class StyleLayersPanel;
 }
 
+namespace CharacterControlOBS
+{
+struct Style;
+}
+
 namespace CharacterControlEditor
 {
 struct CharacterEditorObj;
@@ -21,13 +26,27 @@ public:
 	explicit StyleLayersPanel(QWidget* Parent = nullptr);
 	~StyleLayersPanel() override;
 
-	void SetCharacter(CharacterEditorObj* NewCharacter);
+	// sets the necessary information to run this panel, we need the character we are editing and the
+	// style we are editing within that character
+	void SetCharacterStyle(CharacterEditorObj* NewCharacter, StrIdRef StyleName);
 
+	// Given a selected style, re-adds all the layers the style interacts with
+	void RefreshStyleLayers();
 private:
+	CharacterControlOBS::Style* GetSelectedStyle() const;
 
+	void ClearStyleLayerSlots();
+	// Gets the available slots for a given layer to put images into
+	void ShowStyleLayerSlots();
+	void UpdateStyleLayerButtons();
+	void FillStyleLayerMenu();
+	void AddStyleLayerClicked(StrIdRef LayerName);
+	void RemoveStyleLayerClicked();
 
 	std::unique_ptr<Ui::StyleLayersPanel> QtUi;
 	CharacterEditorObj* EditorCharacter = nullptr;
+	
+	StrId SelectedStyleName;
 	StrId SelectedStyleLayerName;
 };
 }

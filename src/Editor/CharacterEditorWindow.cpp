@@ -28,10 +28,15 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	{
 		statusBar()->showMessage(Message);
 	});
+	connect(QtUi->stylesPanel, &StylesPanel::StyleSelected, this, [this](StrIdRef StyleName)
+	{
+			QtUi->styleLayersPanel->SetCharacterStyle(EditorCharacter ? &*EditorCharacter : nullptr, StyleName);
+	});
+	connect(QtUi->rigPanel, &RigPanel::RigChanged, QtUi->styleLayersPanel, &StyleLayersPanel::RefreshStyleLayers);
 
 	QtUi->rigPanel->SetCharacter(nullptr, StrId());
 	QtUi->stylesPanel->SetCharacter(nullptr);
-	QtUi->styleLayersPanel->SetCharacter(nullptr);
+	QtUi->styleLayersPanel->SetCharacterStyle(nullptr, StrId());
 }
 
 CharacterEditorWindow::~CharacterEditorWindow() = default;
@@ -52,7 +57,7 @@ void CharacterEditorWindow::OpenCharacter()
 		
 		QtUi->rigPanel->SetCharacter(&*EditorCharacter, StrId());
 		QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
-		QtUi->styleLayersPanel->SetCharacter(&*EditorCharacter);
+		QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, StrId());
 		
 		setWindowTitle("Character Editor - " + OpenedCharacter);
 		statusBar()->showMessage(QString("Opened %1").arg(OpenedCharacter));
@@ -99,7 +104,7 @@ void CharacterEditorWindow::NewCharacter()
 	
 	QtUi->rigPanel->SetCharacter(&*EditorCharacter, DefaultLayerName);
 	QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
-	QtUi->styleLayersPanel->SetCharacter(&*EditorCharacter);
+	QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, DefaultStyleName);
 	
 	setWindowTitle("Character Editor - " + ToQString(CharacterName));
 	
