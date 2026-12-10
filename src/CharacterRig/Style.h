@@ -2,8 +2,10 @@
 #pragma once
 #include <map>
 #include <optional>
+#include <vector>
 
 #include "Condition.h"
+#include "Rig.h"
 #include "CharacterControlCore/CoreTypes.h"
 #include "box2d/math_functions.h"
 
@@ -23,7 +25,15 @@ struct StyleImage
 
 	bool operator==(const StyleImage&) const = default;
 };
-using StyleImageMap = std::map<StrId, StyleImage>;
+
+struct SlotImage
+{
+	SlotStateMap States;
+	StyleImage Image;
+
+	bool operator==(const SlotImage&) const = default;
+};
+using SlotImageList = std::vector<SlotImage>;
 
 // Contains an image for any slots that would change the look of the layer
 // For instance you might have a "body" layer which would respond to "speaking" and "not speaking"
@@ -35,8 +45,10 @@ struct StyleLayer
 	// If it exists, where the placement point is relative to the image.
 	std::optional<b2Vec2> Pivot;
 
+	std::vector<StrId> Slots;
+
 	// A mapping of all the images to each possible slot that could fill it. So this could be like "speaking" and "not speaking"
-	StyleImageMap SlotImages;
+	SlotImageList Images;
 
 	bool operator==(const StyleLayer&) const = default;
 };

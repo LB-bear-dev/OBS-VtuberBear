@@ -62,28 +62,28 @@ bool Rig::Save(FilePathRef Path) const
 	return true;
 }
 
-SlotValues Rig::EvaluateSlots(const AttributeMap& Attributes) const
+SlotStateMap Rig::EvaluateSlots(const AttributeMap& Attributes) const
 {
-	SlotValues EvaluatedSlots;
+	SlotStateMap ActiveStates;
 
 	for(const RigSlot& Slot : Slots)
 	{
-		if(std::ranges::find(EvaluatedSlots, Slot.Name) != EvaluatedSlots.end())
+		if(ActiveStates.contains(Slot.Name))
 		{
 			continue;
 		}
 
-		for(const auto& SlotCondition : Slot.When)
+		for(const RigSlotState& State : Slot.States)
 		{
-			if(SlotCondition.Evaluate(Attributes))
+			if(State.When.Evaluate(Attributes))
 			{
-				EvaluatedSlots.emplace_back(Slot.Name);
+				ActiveStates.emplace(Slot.Name, State.Name);
 				break;
 			}
 		}
 	}
 
-	return EvaluatedSlots;
+	return ActiveStates;
 }
 
 RigLayer* Rig::GetLayer(const StrId& LayerName) const

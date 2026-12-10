@@ -48,11 +48,6 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	EditorCharacter.Name = CharacterName;
 	
 	// This is the minimum amount of setup to get a single image to show up.
-	RigSlot DefaultSlot;
-	DefaultSlot.Name = DefaultSlotName;
-	DefaultSlot.When.emplace_back().Op = Condition::Operator::All;	
-	EditorCharacter.Character.LocalRig.Slots.emplace_back(std::move(DefaultSlot));
-	
 	RigLayer DefaultLayer;
 	DefaultLayer.Name = DefaultLayerName;
 	EditorCharacter.Character.LocalRig.Layers.emplace_back(std::move(DefaultLayer));
@@ -60,6 +55,7 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	Style NewStyle;
 	NewStyle.Name = DefaultStyleName;
 	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
+	NewStyle.Layers.try_emplace(DefaultLayerName);
 	
 	StyleGroup NewStyleGroup;
 	NewStyleGroup.Name = DefaultGroupStyleName;
@@ -192,19 +188,6 @@ bool CharacterEditorObj::MoveLayer(int Index, int NewIndex)
 	return true;
 }
 
-bool CharacterEditorObj::SetLayerSlot(StrIdRef StyleName, StrIdRef LayerName, StrIdRef SlotName, StyleImage Image)
-{
-	Style* FoundStyle = Character.GetStyle(StyleName);
-	if(!FoundStyle)
-	{
-		ERROR_("Style name %s does not exist, cannot set slot", StyleName.c_str());
-		return false;
-	}
-	
-	FoundStyle->Layers[LayerName].SlotImages.insert_or_assign(SlotName, std::move(Image));
-	return true;
-}
-
 bool CharacterEditorObj::AddStyleLayer(StrIdRef StyleName, StrIdRef LayerName)
 {
 	Style* FoundStyle = Character.GetStyle(StyleName);
@@ -244,5 +227,80 @@ bool CharacterEditorObj::RemoveStyleLayer(StrIdRef StyleName, StrIdRef LayerName
 		return false;
 	}
 
+	return true;
+}
+
+StyleLayer* CharacterEditorObj::GetStyleLayer(StrIdRef StyleName, StrIdRef LayerName)
+{
+	Style* FoundStyle = Character.GetStyle(StyleName);
+	if(!FoundStyle)
+	{
+		ERROR_("Style name %s does not exist, cannot get layer %s", StyleName.c_str(), LayerName.c_str());
+		return nullptr;
+	}
+
+	const auto FoundLayer = FoundStyle->Layers.find(LayerName);
+	if(FoundLayer == FoundStyle->Layers.end())
+	{
+		ERROR_("Style %s has no layer %s", StyleName.c_str(), LayerName.c_str());
+		return nullptr;
+	}
+
+	return &FoundLayer->second;
+}
+
+bool CharacterEditorObj::AddStyleLayerSlot(StrIdRef StyleName, StrIdRef LayerName, StrIdRef SlotName)
+{
+	StyleLayer* FoundLayer = GetStyleLayer(StyleName, LayerName);
+	if(!FoundLayer)
+	{
+		return false;
+	}
+
+	if(std::ranges::find(FoundLayer->Slots, SlotName) != FoundLayer->Slots.end())
+	{
+		WARN_("Layer %s in style %s already has slot %s, not adding slot again", LayerName.c_str(), StyleName.c_str(), SlotName.c_str());
+		return false;
+	}
+
+	FoundLayer->Slots.push_back(SlotName);
+	return true;
+}
+
+bool CharacterEditorObj::RemoveStyleLayerSlot(StrIdRef StyleName, StrIdRef LayerName, StrIdRef SlotName)
+{
+	StyleLayer* FoundLayer = GetStyleLayer(StyleName, LayerName);
+	if(!FoundLayer)
+	{
+		return false;
+	}
+
+	if(std::erase(FoundLayer->Slots, SlotName) == 0)
+	{
+		ERROR_("Layer %s in style %s has no slot %s to remove", LayerName.c_str(), StyleName.c_str(), SlotName.c_str());
+		return false;
+	}
+
+	return true;
+}
+
+bool CharacterEditorObj::SetStyleLayerImage(StrIdRef StyleName, StrIdRef LayerName, const SlotStateMap& States, StyleImage Image)
+{
+	StyleLayer* FoundLayer = GetStyleLayer(StyleName, LayerName);
+	if(!FoundLayer)
+	{
+		return false;
+	}
+
+	for(SlotImage& Existing : FoundLayer->Images)
+	{
+		if(Existing.States == States)
+		{
+			Existing.Image = std::move(Image);
+			return true;
+		}
+	}
+
+	FoundLayer->Images.emplace_back(States, std::move(Image));
 	return true;
 }

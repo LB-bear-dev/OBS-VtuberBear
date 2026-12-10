@@ -10,6 +10,54 @@
 #include "Editor/CharacterEditorObj.h"
 
 using namespace CharacterControlEditor;
+using namespace CharacterControlOBS;
+
+namespace
+{
+// Based on the rig, which holds every slot and each of its states each slot can possibly have, and a list of
+// slots we've decided to override on this style for this layer: build the total list of all the permutations of slot states
+// that could arise from this choice. So if you have a "speaking state" slot with states "speaking" and "not speaking", and then like
+// a mood like "happy, sad, angry", this would give you 6 combinations, "speaking:happy", "speaking: sad", "speaking:angry", 
+// "not speaking:happy, "not speaking:sad", "Not speaking:angry" and so on. You can stack as many slots as you want on a layer, but it explodes
+// the number of combinations you get each time. You don't have to override each one but technically this represents every meaningful state you've created.
+std::vector<SlotStateMap> BuildSlotCombinationMap(const RigSlotList& RigSlots, const std::vector<StrId>& PickedSlots)
+{
+	std::vector<SlotStateMap> SlotCombos;
+	SlotCombos.push_back(SlotStateMap({}));
+	
+	for(const StrId& PickedSlotName : PickedSlots)
+	{
+		const auto FoundSlot = std::ranges::find_if(RigSlots, [&PickedSlotName](const RigSlot& CurrentSlot)
+		{
+			return CurrentSlot.Name == PickedSlotName;
+		});
+		
+		if(FoundSlot != RigSlots.end() && !FoundSlot->States.empty())
+		{
+			// make a new copy of the whole map for this generation, it's size is all the permutations prior
+			// multiplied by the new combinations of each state this slot brings.
+			std::vector<SlotStateMap> SlotCombosGen;
+			SlotCombosGen.reserve(SlotCombos.size() * FoundSlot->States.size());
+			
+			for(const RigSlotState& States : FoundSlot->States)
+			{
+				const size_t SlotComboCopyIndex = SlotCombosGen.size();
+				// copy the last generated list to this part of the new list, each new state gets a full copy of the last list.
+				SlotCombosGen.insert(SlotCombosGen.end(), SlotCombos.begin(), SlotCombos.end());
+				for (size_t SlotComboIndex = 0; SlotComboIndex < SlotCombos.size(); ++SlotComboIndex)
+				{
+					// Fill in each new state to each copy of the previous list.
+					SlotCombosGen[SlotComboCopyIndex + SlotComboIndex][FoundSlot->Name] = States.Name;
+				}
+			}
+		
+			// Move this generation of the slot combos into the main list, completing this generation
+			SlotCombos = std::move(SlotCombosGen);
+		}
+	}
+	return SlotCombos;
+}
+}
 
 StyleLayersPanel::StyleLayersPanel(QWidget* Parent)
 	: QWidget(Parent), QtUi(std::make_unique<Ui::StyleLayersPanel>())
@@ -69,7 +117,7 @@ void StyleLayersPanel::RefreshStyleLayers()
 	}
 	
 	// Got a style and a character, display all the layers in this style that match a layer in the rigs
-	// (so we don't display old layers that are no longer in the rig)
+	// (so we don't display old layers that are no longer in the rig).
 	// Save removing stale fields from the file to a different button, this just decides not to display them.
 	setEnabled(true);
 	for(const auto& Key : SelectedStyle->Layers | std::views::keys)
@@ -127,30 +175,42 @@ void StyleLayersPanel::ShowStyleLayerSlots()
 	QtUi->styleLayerDetailsGroup->setTitle("Layer: " + ToQString(SelectedStyleLayerName));
 
 	// for each slot, setup which images the layer is going to respond to.
-	const auto& SlotImages = SelectedStyleLayer->second.SlotImages;
-	for(const auto& Slot : EditorCharacter->Character.LocalRig.Slots)
+	const StyleLayer& Layer = SelectedStyleLayer->second;	
+	const auto& SlotCombos = BuildSlotCombinationMap(EditorCharacter->Character.LocalRig.Slots, SelectedStyleLayer->second.Slots);
+	for(const auto& Combo : SlotCombos)
 	{
 		const auto Row = new QWidget(QtUi->styleLayerDetailsGroup);
 		const auto RowLayout = new QHBoxLayout(Row);
 		RowLayout->setContentsMargins(0, 0, 0, 0);
 
-		// Add a line for each slot, and display which image is put for each slot.
+		// Add a line for each slot state combo, and display which image is assigned to it.
 		const auto ImageEdit = new QLineEdit(Row);
 		ImageEdit->setReadOnly(true);
 		ImageEdit->setPlaceholderText("(none)");
-		const auto SlotImage = SlotImages.find(Slot.Name);
-		if(SlotImage != SlotImages.end())
+		for(const SlotImage& Entry : Layer.Images)
 		{
-			ImageEdit->setText(ToQString(SlotImage->second.File));
+			if(Entry.States == Combo)
+			{
+				ImageEdit->setText(ToQString(Entry.Image.File));
+				break;
+			}
 		}
+
 		RowLayout->addWidget(ImageEdit);
 
 		// Add button to find the image you want for this slot.
 		const auto BrowseButton = new QToolButton(Row);
 		BrowseButton->setText("...");
 		RowLayout->addWidget(BrowseButton);
+		
+		QStringList StateNames;
+		for(const auto& [SlotName, StateName] : Combo)
+		{
+			StateNames.append(ToQString(StateName));
+		}
+		const QString Label = StateNames.isEmpty() ? QString("Image") : StateNames.join(", ");
 
-		QtUi->styleLayerSlotsLayout->addRow(ToQString(Slot.Name), Row);
+		QtUi->styleLayerSlotsLayout->addRow(Label, Row);
 	}
 }
 

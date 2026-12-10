@@ -8,9 +8,8 @@
 
 namespace CharacterControlOBS
 {
-inline constexpr char8_t DefaultSlotName[] = u8"Default";
 inline constexpr char8_t DefaultLayerName[] = u8"Default";
-using SlotValues = std::vector<StrId>;
+using SlotStateMap = std::map<StrId, StrId>;
 
 struct RigLayer
 {
@@ -24,13 +23,23 @@ struct RigLayer
 };
 using RigLayerList = std::vector<RigLayer>;
 
+struct RigSlotState
+{
+	StrId Name;
+
+	// Logic that describes how this slot changes between different values.
+	Condition When;
+
+	bool operator==(const RigSlotState&) const = default;
+};
+using RigSlotStateList = std::vector<RigSlotState>;
+
 struct RigSlot
 {
 	// Identifies what this slot is meant to switch between
 	StrId Name;
 
-	// Logic that describes how this slot changes between different values.
-	std::vector<Condition> When;
+	RigSlotStateList States;
 
 	bool operator==(const RigSlot&) const = default;
 };
@@ -56,7 +65,7 @@ struct Rig
 	bool Save(FilePathRef Path) const;
 
 	// Figure out which slots should be set on which layers, based on the attributes this rig has set on it
-	SlotValues EvaluateSlots(const AttributeMap& Attributes) const;
+	SlotStateMap EvaluateSlots(const AttributeMap& Attributes) const;
 	
 	RigLayer* GetLayer(const StrId& Name) const;
 
