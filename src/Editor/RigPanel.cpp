@@ -60,9 +60,9 @@ void RigPanel::RefreshLayerList()
 	}
 	setEnabled(true);
 
-	for(int LayerIndex = static_cast<int>(EditorCharacter->Character.LocalRig.Layers.size()) - 1; LayerIndex >= 0; --LayerIndex)
+	for(int LayerIndex = static_cast<int>(EditorCharacter->Character.LocalRig.Layers().size()) - 1; LayerIndex >= 0; --LayerIndex)
 	{
-		const RigLayer& Layer = EditorCharacter->Character.LocalRig.Layers[LayerIndex];
+		const RigLayer& Layer = EditorCharacter->Character.LocalRig.Layers()[LayerIndex];
 		QtUi->layerList->addItem(ToQString(Layer.Name));
 	}
 
@@ -125,8 +125,8 @@ void RigPanel::AddLayerClicked()
 
 	const int Row = QtUi->layerList->currentRow();
 	const int Count = QtUi->layerList->count();
-	const int Index = EditorCharacter->AddLayer(Row == -1 ? Count : Count - Row);
-	SelectedLayerName = EditorCharacter->Character.LocalRig.Layers[Index].Name;
+	const int Index = EditorCharacter->Character.LocalRig.Layers.Add(Row == -1 ? Count : Count - Row, u8"Layer");
+	SelectedLayerName = EditorCharacter->Character.LocalRig.Layers()[Index].Name;
 	RefreshLayerList();
 	Q_EMIT RigChanged();
 }
@@ -140,12 +140,12 @@ void RigPanel::RemoveLayerClicked()
 	}
 
 	const int Count = QtUi->layerList->count();
-	if(!EditorCharacter->RemoveLayer(Count - 1 - Row))
+	if(!EditorCharacter->Character.LocalRig.Layers.RemoveAt(Count - 1 - Row))
 	{
 		return;
 	}
 
-	const RigLayerList& Layers = EditorCharacter->Character.LocalRig.Layers;
+	const std::vector<RigLayer>& Layers = EditorCharacter->Character.LocalRig.Layers();
 	if(Layers.empty())
 	{
 		SelectedLayerName.clear();
@@ -169,7 +169,7 @@ void RigPanel::MoveLayerUpClicked()
 	}
 
 	const int Index = QtUi->layerList->count() - 1 - Row;
-	if(EditorCharacter->MoveLayer(Index, Index + 1))
+	if(EditorCharacter->Character.LocalRig.Layers.Move(Index, Index + 1))
 	{
 		RefreshLayerList();
 		Q_EMIT RigChanged();
@@ -185,7 +185,7 @@ void RigPanel::MoveLayerDownClicked()
 	}
 
 	const int Index = QtUi->layerList->count() - 1 - Row;
-	if(EditorCharacter->MoveLayer(Index, Index - 1))
+	if(EditorCharacter->Character.LocalRig.Layers.Move(Index, Index - 1))
 	{
 		RefreshLayerList();
 		Q_EMIT RigChanged();
@@ -205,7 +205,7 @@ void RigPanel::LayerNameEdited()
 		return;
 	}
 
-	if(!EditorCharacter->RenameLayer(SelectedLayerName, NewName))
+	if(!EditorCharacter->Character.RenameLayer(SelectedLayerName, NewName))
 	{
 		Q_EMIT StatusMessage(QString("Can't rename layer to \"%1\"").arg(ToQString(NewName)));
 		QSignalBlocker NameBlocker(QtUi->layerNameEdit);

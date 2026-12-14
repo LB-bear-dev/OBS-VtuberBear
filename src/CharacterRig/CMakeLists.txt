@@ -12,8 +12,10 @@ target_sources(
     Condition.h
     PathRules.cpp
     PathRules.h
+    NamedList.h
     Rig.cpp
     Rig.h
+    Style.cpp
     Style.h
 )
 

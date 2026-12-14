@@ -3,6 +3,8 @@
 
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QMenu>
+#include <util/base.h>
+#include <CharacterControlCore/Messaging.h>
 
 #include "PCH.h"
 #include "Strings.h"
@@ -20,7 +22,7 @@ namespace
 // a mood like "happy, sad, angry", this would give you 6 combinations, "speaking:happy", "speaking: sad", "speaking:angry", 
 // "not speaking:happy, "not speaking:sad", "Not speaking:angry" and so on. You can stack as many slots as you want on a layer, but it explodes
 // the number of combinations you get each time. You don't have to override each one but technically this represents every meaningful state you've created.
-std::vector<SlotStateMap> BuildSlotCombinationMap(const RigSlotList& RigSlots, const std::vector<StrId>& PickedSlots)
+std::vector<SlotStateMap> BuildSlotCombinationMap(const std::vector<RigSlot>& RigSlots, const std::vector<StrId>& PickedSlots)
 {
 	std::vector<SlotStateMap> SlotCombos;
 	SlotCombos.push_back(SlotStateMap({}));
@@ -32,14 +34,14 @@ std::vector<SlotStateMap> BuildSlotCombinationMap(const RigSlotList& RigSlots, c
 			return CurrentSlot.Name == PickedSlotName;
 		});
 		
-		if(FoundSlot != RigSlots.end() && !FoundSlot->States.empty())
+		if(FoundSlot != RigSlots.end() && !FoundSlot->States().empty())
 		{
 			// make a new copy of the whole map for this generation, it's size is all the permutations prior
 			// multiplied by the new combinations of each state this slot brings.
 			std::vector<SlotStateMap> SlotCombosGen;
-			SlotCombosGen.reserve(SlotCombos.size() * FoundSlot->States.size());
+			SlotCombosGen.reserve(SlotCombos.size() * FoundSlot->States().size());
 			
-			for(const RigSlotState& States : FoundSlot->States)
+			for(const RigSlotState& States : FoundSlot->States())
 			{
 				const size_t SlotComboCopyIndex = SlotCombosGen.size();
 				// copy the last generated list to this part of the new list, each new state gets a full copy of the last list.
@@ -176,7 +178,7 @@ void StyleLayersPanel::ShowStyleLayerSlots()
 
 	// for each slot, setup which images the layer is going to respond to.
 	const StyleLayer& Layer = SelectedStyleLayer->second;	
-	const auto& SlotCombos = BuildSlotCombinationMap(EditorCharacter->Character.LocalRig.Slots, SelectedStyleLayer->second.Slots);
+	const auto& SlotCombos = BuildSlotCombinationMap(EditorCharacter->Character.LocalRig.Slots(), SelectedStyleLayer->second.Slots);
 	for(const auto& Combo : SlotCombos)
 	{
 		const auto Row = new QWidget(QtUi->styleLayerDetailsGroup);
@@ -219,7 +221,7 @@ void StyleLayersPanel::UpdateStyleLayerButtons()
 	bool CanAddLayer = false;
 	if(const auto SelectedStyle = GetSelectedStyle())
 	{
-		for(const auto& Layer : EditorCharacter->Character.LocalRig.Layers)
+		for(const auto& Layer : EditorCharacter->Character.LocalRig.Layers())
 		{
 			if(!SelectedStyle->Layers.contains(Layer.Name))
 			{
@@ -242,7 +244,7 @@ void StyleLayersPanel::FillStyleLayerMenu()
 	
 	if(const auto SelectedStyle = GetSelectedStyle())
 	{
-		for(const auto& Layer : EditorCharacter->Character.LocalRig.Layers)
+		for(const auto& Layer : EditorCharacter->Character.LocalRig.Layers())
 		{
 			if(!SelectedStyle->Layers.contains(Layer.Name))
 			{
@@ -258,7 +260,20 @@ void StyleLayersPanel::FillStyleLayerMenu()
 
 void StyleLayersPanel::AddStyleLayerClicked(StrIdRef LayerName)
 {
-	if(EditorCharacter && EditorCharacter->AddStyleLayer(SelectedStyleName, LayerName))
+	Style* SelectedStyle = GetSelectedStyle();
+	if(!SelectedStyle)
+	{
+		ERROR_("Style name %s does not exist, cannot add layer %s", SelectedStyleName.c_str(), LayerName.c_str());
+		return;
+	}
+
+	if(!EditorCharacter->Character.GetRigLayer(LayerName))
+	{
+		ERROR_("Character rig does not have layer %s, cannot add layer to style %s", LayerName.c_str(), SelectedStyleName.c_str());
+		return;
+	}
+
+	if(SelectedStyle->AddLayer(LayerName))
 	{
 		SelectedStyleLayerName = LayerName;
 		RefreshStyleLayers();
@@ -267,12 +282,13 @@ void StyleLayersPanel::AddStyleLayerClicked(StrIdRef LayerName)
 
 void StyleLayersPanel::RemoveStyleLayerClicked()
 {
-	if(!EditorCharacter || SelectedStyleLayerName.empty())
+	Style* SelectedStyle = GetSelectedStyle();
+	if(!SelectedStyle || SelectedStyleLayerName.empty())
 	{
 		return;
 	}
 
-	if(EditorCharacter->RemoveStyleLayer(SelectedStyleName, SelectedStyleLayerName))
+	if(SelectedStyle->RemoveLayer(SelectedStyleLayerName))
 	{
 		RefreshStyleLayers();
 	}

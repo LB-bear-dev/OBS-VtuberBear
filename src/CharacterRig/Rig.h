@@ -5,6 +5,7 @@
 #include "CharacterControlCore/CoreTypes.h"
 #include "CharacterRig/Attribute.h"
 #include "CharacterRig/Condition.h"
+#include "CharacterRig/NamedList.h"
 
 namespace CharacterControlOBS
 {
@@ -21,10 +22,12 @@ struct RigLayer
 
 	bool operator==(const RigLayer&) const = default;
 };
-using RigLayerList = std::vector<RigLayer>;
+using RigLayerList = NamedList<RigLayer>;
 
 struct RigSlotState
 {
+	// The name of the specific state the slot can be in. Like for a "speaking state" slot, the states
+	// would be like "speaking" and "not speaking"
 	StrId Name;
 
 	// Logic that describes how this slot changes between different values.
@@ -32,7 +35,7 @@ struct RigSlotState
 
 	bool operator==(const RigSlotState&) const = default;
 };
-using RigSlotStateList = std::vector<RigSlotState>;
+using RigSlotStateList = NamedList<RigSlotState>;
 
 struct RigSlot
 {
@@ -43,7 +46,7 @@ struct RigSlot
 
 	bool operator==(const RigSlot&) const = default;
 };
-using RigSlotList = std::vector<RigSlot>;
+using RigSlotList = NamedList<RigSlot>;
 
 // Rigs are composed of layers and slots. Layers break up the visual into separate areas and slots define how those layers can change depending
 // on the state of the character.
@@ -67,8 +70,6 @@ struct Rig
 	// Figure out which slots should be set on which layers, based on the attributes this rig has set on it
 	SlotStateMap EvaluateSlots(const AttributeMap& Attributes) const;
 	
-	RigLayer* GetLayer(const StrId& Name) const;
-
 	bool operator==(const Rig&) const = default;
 };
 }

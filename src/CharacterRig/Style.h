@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Condition.h"
+#include "NamedList.h"
 #include "Rig.h"
 #include "CharacterControlCore/CoreTypes.h"
 #include "box2d/math_functions.h"
@@ -50,6 +51,15 @@ struct StyleLayer
 	// A mapping of all the images to each possible slot that could fill it. So this could be like "speaking" and "not speaking"
 	SlotImageList Images;
 
+	// For a style, bind a slot to a particular layer. The expected images are all combinations of values for each slot
+	bool AddSlot(StrIdRef SlotName);
+
+	// Remove a slot from a layer. This means images do not need to be bound to the permutations of that slot value combo
+	bool RemoveSlot(StrIdRef SlotName);
+
+	// For a layer in a style, we've decided which slots apply. One image corresponds to each permutation of the states in each slot the layer adds.
+	void SetImage(const SlotStateMap& States, StyleImage Image);
+
 	bool operator==(const StyleLayer&) const = default;
 };
 using StyleLayerMap = std::map<StrId, StyleLayer>;
@@ -69,9 +79,17 @@ struct Style
 	// Every style that matches its conditions will be activated
 	Condition When;
 
+	StyleLayer* GetLayer(StrIdRef LayerName);
+
+	// Add a layer override for a style. This is the layer list for a particular style which needs to match with layers on the rig
+	bool AddLayer(StrIdRef LayerName);
+
+	// Remove a layer override for a style. This is the layer list for a particular style which needs to match with layers on the rig
+	bool RemoveLayer(StrIdRef LayerName);
+
 	bool operator==(const Style&) const = default;
 };
-using StyleList = std::vector<Style>;
+using StyleList = NamedList<Style>;
 
 // Holds a list of styles that are all equal for priority. Styles in this group will replace each other on a first
 // come first serve basis, groups act as a bulk priority list in case you want some styles to supercede other styles
@@ -85,5 +103,5 @@ struct StyleGroup
 	
 	bool operator==(const StyleGroup&) const = default;
 };
-using StyleGroupList = std::vector<StyleGroup>;
+using StyleGroupList = NamedList<StyleGroup>;
 }

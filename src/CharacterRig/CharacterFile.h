@@ -5,6 +5,7 @@
 #include <vector>
 #include <glaze/forward.hpp>
 #include "CharacterControlCore/CoreTypes.h"
+#include "CharacterRig/NamedList.h"
 #include "CharacterRig/Rig.h"
 #include "CharacterRig/Style.h"
 
@@ -25,7 +26,7 @@ struct RigRef
 		return Name == Other.Name;
 	}
 };
-using RigRefList = std::vector<RigRef>;
+using RigRefList = NamedList<RigRef>;
 
 struct CharacterFile
 {
@@ -56,7 +57,9 @@ struct CharacterFile
 	
 	Style* GetStyle(StrRef StyleName);
 	
-	RigLayer* GetRigLayer(StrRef LayerName) const;
+	const RigLayer* GetRigLayer(StrRef LayerName) const;
+
+	bool RenameLayer(StrIdRef OldName, StrIdRef NewName);
 
 	bool operator==(const CharacterFile&) const = default;
 };

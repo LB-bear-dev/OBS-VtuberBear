@@ -19,6 +19,26 @@ public:
 		return Items;
 	}
 
+	auto begin()
+	{
+		return Items.begin();
+	}
+
+	auto end()
+	{
+		return Items.end();
+	}
+
+	auto begin() const
+	{
+		return Items.begin();
+	}
+
+	auto end() const
+	{
+		return Items.end();
+	}
+
 	T* Find(StrIdRef Name)
 	{
 		const auto FoundItem = std::ranges::find_if(Items.begin(), Items.end(),

@@ -66,14 +66,14 @@ SlotStateMap Rig::EvaluateSlots(const AttributeMap& Attributes) const
 {
 	SlotStateMap ActiveStates;
 
-	for(const RigSlot& Slot : Slots)
+	for(const RigSlot& Slot : Slots())
 	{
 		if(ActiveStates.contains(Slot.Name))
 		{
 			continue;
 		}
 
-		for(const RigSlotState& State : Slot.States)
+		for(const RigSlotState& State : Slot.States())
 		{
 			if(State.When.Evaluate(Attributes))
 			{
@@ -84,20 +84,4 @@ SlotStateMap Rig::EvaluateSlots(const AttributeMap& Attributes) const
 	}
 
 	return ActiveStates;
-}
-
-RigLayer* Rig::GetLayer(const StrId& LayerName) const
-{
-	const auto FoundLayer = std::ranges::find_if(Layers.begin(), Layers.end(),
-		[&LayerName](const RigLayer& Lyr)
-		{
-			return Lyr.Name == LayerName;
-		});
-		
-	if(FoundLayer != Layers.end())
-	{
-		return const_cast<RigLayer*>(&*FoundLayer);
-	}
-	
-	return nullptr;
 }

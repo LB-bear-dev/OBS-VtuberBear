@@ -134,25 +134,65 @@ Style* CharacterFile::GetStyle(StrRef StyleName)
 	return nullptr;
 }
 
-RigLayer* CharacterFile::GetRigLayer(StrRef LayerName) const
+const RigLayer* CharacterFile::GetRigLayer(StrRef LayerName) const
 {
 	for(auto& Rig : Rigs)
 	{
 		if(Rig.LoadedRig)
 		{
-			if(RigLayer* FoundLayer = Rig.LoadedRig->GetLayer(LayerName))
+			if(const RigLayer* FoundLayer = Rig.LoadedRig->Layers.Find(LayerName))
 			{
 				return FoundLayer;
 			}
 		}
 	}	
 	
-	if(RigLayer* FoundLayer = LocalRig.GetLayer(LayerName))
+	if(const RigLayer* FoundLayer = LocalRig.Layers.Find(LayerName))
 	{
 		return FoundLayer;
 	}
 	
 	return nullptr;
+}
+
+bool CharacterFile::RenameLayer(StrIdRef OldName, StrIdRef NewName)
+{
+	if(!GetRigLayer(OldName))
+	{
+		ERROR_("Layer name %s does not exist, cannot rename layer", OldName.c_str());
+		return false;
+	}
+
+	if(NewName.empty())
+	{
+		ERROR_("Layer name %s is empty, cannot rename layer", OldName.c_str());
+		return false;
+	}
+
+	if(GetRigLayer(NewName))
+	{
+		ERROR_("Layer name %s already exists, cannot rename layer", NewName.c_str());
+		return false;
+	}
+
+	if(!LocalRig.Layers.Rename(OldName, NewName))
+	{
+		return false;
+	}
+
+	for(auto& [StyleGroupName, Styles] : StyleGroups)
+	{
+		for(Style& RenameStyle : Styles)
+		{
+			if(RenameStyle.Layers.contains(OldName))
+			{
+				RenameStyle.Layers[NewName] = RenameStyle.Layers[OldName];
+				RenameStyle.Layers.erase(OldName);
+			}
+		}
+	}
+
+	return true;
 }
 
 std::shared_ptr<const CharacterFile> CharacterControlOBS::FindCharacterByName(StrRef Name)
