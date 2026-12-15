@@ -13,12 +13,15 @@ namespace CharacterControlOBS
 {
 using CharacterNameAliases = std::map<StrId, std::vector<StrId>>;
 
+// Characters can incorporate pre-baked rigs that add rig functionality. These are loaded
+// read-only on the character
 struct RigRef
 {
 	Str Name;
 
 	std::shared_ptr<const Rig> LoadedRig;
 
+	// Loads a referenced rig from its own file
 	bool Load(StrRef CharacterName);
 
 	bool operator==(const RigRef& Other) const
@@ -48,18 +51,19 @@ struct CharacterFile
 	// Styles are grouped into priority groups. For each layer, the highest priority style wins. If there is a tie,
 	// the most recently activated style wins.
 	StyleGroupList StyleGroups;
-
-	static CharacterFile Load(StrRef Name);
-
-	static void LoadAll();
-
-	bool Save(FilePathRef Folder) const;
 	
+	// Loading, saving
+	static CharacterFile Load(StrRef Name);
+	bool Save(FilePathRef Folder) const;
+
+	// Loads every character into the loaded characters array
+	static void LoadAll();
+	
+	// Gets a style by name
 	Style* GetStyle(StrRef StyleName);
 	
+	// Gets a layer from any associated rig (the local rig, or any loaded rig reference) that has this name
 	const RigLayer* GetRigLayer(StrRef LayerName) const;
-
-	bool RenameLayer(StrIdRef OldName, StrIdRef NewName);
 
 	bool operator==(const CharacterFile&) const = default;
 };

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #include "Editor/RigPanel.h"
 
+#include <QInputDialog>
 #include <util/base.h>
 #include <CharacterControlCore/Messaging.h>
 
@@ -32,7 +33,7 @@ RigPanel::RigPanel(QWidget* Parent)
 	connect(QtUi->removeLayerButton, &QToolButton::clicked, this, &RigPanel::RemoveLayerClicked);
 	connect(QtUi->moveLayerUpButton, &QToolButton::clicked, this, &RigPanel::MoveLayerUpClicked);
 	connect(QtUi->moveLayerDownButton, &QToolButton::clicked, this, &RigPanel::MoveLayerDownClicked);
-	connect(QtUi->layerNameEdit, &QLineEdit::editingFinished, this, &RigPanel::LayerNameEdited);
+	connect(QtUi->renameLayerButton, &QToolButton::clicked, this, &RigPanel::LayerRenameButtonClicked);
 
 	RefreshLayerList();
 }
@@ -80,9 +81,6 @@ void RigPanel::RefreshLayerList()
 
 void RigPanel::ClearLayerDetails()
 {
-	QtUi->layerNameEdit->clear();
-
-	QtUi->layerDetailsGroup->setEnabled(false);
 	SelectedLayerName.clear();
 	UpdateLayerButtons();
 }
@@ -98,11 +96,6 @@ void RigPanel::ShowLayerDetails(StrIdRef NewSelectedLayerName)
 
 	SelectedLayerName = NewSelectedLayerName;
 
-	QtUi->layerDetailsGroup->setEnabled(true);
-	{
-		QSignalBlocker NameBlocker(QtUi->layerNameEdit);
-		QtUi->layerNameEdit->setText(ToQString(SelectedLayerName));
-	}
 	UpdateLayerButtons();
 }
 
@@ -111,9 +104,14 @@ void RigPanel::UpdateLayerButtons()
 	const int Row = QtUi->layerList->currentRow();
 	const int Count = QtUi->layerList->count();
 
-	QtUi->removeLayerButton->setEnabled(Row != -1);
-	QtUi->moveLayerUpButton->setEnabled(Row > 0);
-	QtUi->moveLayerDownButton->setEnabled(Row != -1 && Row < Count - 1);
+	const bool HasSelection = Row != -1;
+	const bool NotAtLastLayer = Row < Count - 1;
+	const bool NotAtFirstLayer = Row > 0;
+	
+	QtUi->renameLayerButton->setEnabled(HasSelection);
+	QtUi->removeLayerButton->setEnabled(HasSelection);
+	QtUi->moveLayerUpButton->setEnabled(HasSelection && NotAtFirstLayer);
+	QtUi->moveLayerDownButton->setEnabled(HasSelection && NotAtLastLayer);
 }
 
 void RigPanel::AddLayerClicked()
@@ -124,9 +122,30 @@ void RigPanel::AddLayerClicked()
 	}
 
 	const int Row = QtUi->layerList->currentRow();
-	const int Count = QtUi->layerList->count();
-	const int Index = EditorCharacter->Character.LocalRig.Layers.Add(Row == -1 ? Count : Count - Row, u8"Layer");
-	SelectedLayerName = EditorCharacter->Character.LocalRig.Layers()[Index].Name;
+	const int Count = QtUi->layerList->count();	
+	
+	bool Ok = false;
+	const QString Text = "";
+	const Str NewName = ToStr(QInputDialog::getText(this, "New Layer","Enter new layer name", 
+		QLineEdit::Normal,Text, &Ok).trimmed());	
+	
+	// If user canceled or the name is empty, don't add the layer
+	if(!Ok || NewName.empty())
+	{
+		return;
+	}
+	
+	if(EditorCharacter->Character.LocalRig.Layers.Find(NewName))
+	{
+		Q_EMIT StatusMessage(QString("Unable to make layer with name '%1', there is already a layer with this name.").arg(ToQString(NewName)));
+		return;
+	}
+	
+	EditorCharacter->Character.LocalRig.Layers.Append(RigLayer{.Name = NewName, .Parent = u8""});
+	
+	// Move the new layer to the selected row
+	EditorCharacter->Character.LocalRig.Layers.Move(Count, Row == -1 ? Count : Count - Row);
+	SelectedLayerName = NewName;
 	RefreshLayerList();
 	Q_EMIT RigChanged();
 }
@@ -192,28 +211,32 @@ void RigPanel::MoveLayerDownClicked()
 	}
 }
 
-void RigPanel::LayerNameEdited()
+void RigPanel::LayerRenameButtonClicked()
 {
 	if(!EditorCharacter || SelectedLayerName.empty())
 	{
 		return;
 	}
-
-	const StrId NewName = ToStr(QtUi->layerNameEdit->text().trimmed());
-	if(NewName == SelectedLayerName)
+	
+	bool Ok = false;
+	const QString Text = ToQString(SelectedLayerName);
+	const Str RenameName = ToStr(QInputDialog::getText(this, "Rename Layer", 
+		"WARNING: Renaming a rig layer will require manual rework on characters that override this layer.", 
+		QLineEdit::Normal,Text, &Ok).trimmed());
+	
+	// If user canceled or the name didn't change, don't do anything
+	if(!Ok || RenameName == SelectedLayerName)
 	{
 		return;
 	}
 
-	if(!EditorCharacter->Character.RenameLayer(SelectedLayerName, NewName))
+	if(!EditorCharacter->Character.LocalRig.Layers.Rename(SelectedLayerName, RenameName))
 	{
-		Q_EMIT StatusMessage(QString("Can't rename layer to \"%1\"").arg(ToQString(NewName)));
-		QSignalBlocker NameBlocker(QtUi->layerNameEdit);
-		QtUi->layerNameEdit->setText(ToQString(SelectedLayerName));
+		Q_EMIT StatusMessage(QString("Can't rename layer to \"%1\"").arg(ToQString(RenameName)));
 		return;
 	}
 
-	SelectedLayerName = NewName;
+	SelectedLayerName = RenameName;
 	RefreshLayerList();
 	Q_EMIT RigChanged();
 }

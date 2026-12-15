@@ -44,8 +44,8 @@ private:
 	// Moves a layer up or down in the list. Up draws first, bottom most draws last.
 	void MoveLayerUpClicked();
 	void MoveLayerDownClicked();
-	// Carries name edits in the layer editor 
-	void LayerNameEdited();
+	// Spawns a dialog box to let you do the rename
+	void LayerRenameButtonClicked();
 
 	std::unique_ptr<Ui::RigPanel> QtUi;
 	CharacterEditorObj* EditorCharacter = nullptr;
