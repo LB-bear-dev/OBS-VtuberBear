@@ -2,7 +2,7 @@
 <ui version="4.0">
  <class>StyleLayersPanel</class>
  <widget class="QWidget" name="StyleLayersPanel">
-  <layout class="QVBoxLayout" name="styleLayersPanelLayout">
+  <layout class="QVBoxLayout" name="styleLayersPanelLayout" stretch="1,0,2">
    <item>
     <widget class="QListWidget" name="styleLayerList"/>
    </item>
@@ -51,7 +51,31 @@
      <property name="title">
       <string>Layer</string>
      </property>
-     <layout class="QFormLayout" name="styleLayerSlotsLayout"/>
+     <layout class="QVBoxLayout" name="styleLayerDetailsLayout">
+      <item>
+       <widget class="QPushButton" name="chooseSlotsButton">
+        <property name="toolTip">
+         <string>Choose which rig slots change this layer's image</string>
+        </property>
+        <property name="text">
+         <string>Choose Slots...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QScrollArea" name="styleLayerSlotsScroll">
+        <property name="frameShape">
+         <enum>QFrame::NoFrame</enum>
+        </property>
+        <property name="widgetResizable">
+         <bool>true</bool>
+        </property>
+        <widget class="QWidget" name="styleLayerSlotsContents">
+         <layout class="QFormLayout" name="styleLayerSlotsLayout"/>
+        </widget>
+       </widget>
+      </item>
+     </layout>
     </widget>
    </item>
   </layout>

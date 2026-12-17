@@ -1,18 +1,22 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #include "Editor/StyleLayersPanel.h"
 
+#include <QtWidgets/QCheckBox>
+#include <QtWidgets/QDialog>
+#include <QtWidgets/QDialogButtonBox>
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QMenu>
 #include <util/base.h>
-#include <CharacterControlCore/Messaging.h>
 
 #include "PCH.h"
 #include "Strings.h"
 #include "ui_StyleLayersPanel.h"
+#include "CharacterControlCore/Messaging.h"
 #include "Editor/CharacterEditorObj.h"
 
 using namespace CharacterControlEditor;
 using namespace CharacterControlOBS;
+
 
 namespace
 {
@@ -85,6 +89,7 @@ StyleLayersPanel::StyleLayersPanel(QWidget* Parent)
 	QtUi->addStyleLayerButton->setMenu(AddLayerMenu);
 	connect(AddLayerMenu, &QMenu::aboutToShow, this, &StyleLayersPanel::FillStyleLayerMenu);
 	connect(QtUi->removeStyleLayerButton, &QToolButton::clicked, this, &StyleLayersPanel::RemoveStyleLayerClicked);
+	connect(QtUi->chooseSlotsButton, &QPushButton::clicked, this, &StyleLayersPanel::ChooseSlotsButtonClicked);
 }
 
 StyleLayersPanel::~StyleLayersPanel() = default;
@@ -292,4 +297,70 @@ void StyleLayersPanel::RemoveStyleLayerClicked()
 	{
 		RefreshStyleLayers();
 	}
+}
+
+void StyleLayersPanel::ChooseSlotsButtonClicked()
+{
+	Style* SelectedStyle = GetSelectedStyle();
+	StyleLayer* SelectedLayer = SelectedStyle ? SelectedStyle->GetLayer(SelectedStyleLayerName) : nullptr;
+	if(!SelectedLayer)
+	{
+		return;
+	}
+	
+	// Spawn a popout box that has a list of check boxes to select the slots.
+	QDialog SlotsPickerWindow(this);
+	SlotsPickerWindow.setWindowTitle("Choose Slots");	
+	const auto SlotsPickerLayout = new QVBoxLayout(&SlotsPickerWindow);
+	
+	std::vector<QCheckBox*> SlotsPickerCheckBoxes;
+	for(auto& Slot : EditorCharacter->Character.LocalRig.Slots)
+	{
+		auto Checkbox = new QCheckBox(ToQString(Slot.Name));
+		Checkbox->setChecked(std::ranges::contains(SelectedLayer->Slots, Slot.Name));
+		SlotsPickerLayout->addWidget(Checkbox);
+		SlotsPickerCheckBoxes.push_back(Checkbox);
+	}
+	
+	for(auto& Rig : EditorCharacter->Character.Rigs)
+	{
+		if(Rig.LoadedRig.get())
+		{
+			for(auto& Slot : Rig.LoadedRig->Slots)
+			{
+				auto Checkbox = new QCheckBox(ToQString(Slot.Name));
+				Checkbox->setChecked(std::ranges::contains(SelectedLayer->Slots, Slot.Name));
+				SlotsPickerLayout->addWidget(Checkbox);
+				SlotsPickerCheckBoxes.push_back(Checkbox);
+			}
+		}
+	}
+
+	// Add standard Ok/Cancel functionality
+	const auto SlotsPickerDialog = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	connect(SlotsPickerDialog, &QDialogButtonBox::accepted, &SlotsPickerWindow, &QDialog::accept);
+	connect(SlotsPickerDialog, &QDialogButtonBox::rejected, &SlotsPickerWindow, &QDialog::reject);
+	SlotsPickerLayout->addWidget(SlotsPickerDialog);
+	
+	if(SlotsPickerWindow.exec() )
+	{
+		for(const auto Slot : SlotsPickerCheckBoxes)
+		{
+			auto FoundSlot = std::ranges::find(SelectedLayer->Slots, ToStr(Slot->text()));
+
+			// UI checked, but no slot with that name exists, add the slot
+			if(Slot->checkState() == Qt::CheckState::Checked && FoundSlot == SelectedLayer->Slots.end())
+			{
+				SelectedLayer->AddSlot(ToStr(Slot->text()));
+			}
+
+			// UI unchecked, but slot is in the list, remove the slot
+			if(Slot->checkState() != Qt::CheckState::Checked && FoundSlot != SelectedLayer->Slots.end())
+			{
+				SelectedLayer->RemoveSlot(ToStr(Slot->text()));
+			}
+		}	
+	}
+
+	ShowStyleLayerSlots();
 }

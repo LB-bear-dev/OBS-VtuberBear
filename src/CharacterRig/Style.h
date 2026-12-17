@@ -46,10 +46,10 @@ struct StyleLayer
 	// If it exists, where the placement point is relative to the image.
 	std::optional<b2Vec2> Pivot;
 
-	std::vector<StrId> Slots;
-
 	// A mapping of all the images to each possible slot that could fill it. So this could be like "speaking" and "not speaking"
 	SlotImageList Images;
+	
+	std::vector<StrId> Slots;
 
 	// For a style, bind a slot to a particular layer. The expected images are all combinations of values for each slot
 	bool AddSlot(StrIdRef SlotName);

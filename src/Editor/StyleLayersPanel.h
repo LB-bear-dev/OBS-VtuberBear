@@ -42,6 +42,8 @@ private:
 	void FillStyleLayerMenu();
 	void AddStyleLayerClicked(StrIdRef LayerName);
 	void RemoveStyleLayerClicked();
+	
+	void ChooseSlotsButtonClicked();
 
 	std::unique_ptr<Ui::StyleLayersPanel> QtUi;
 	CharacterEditorObj* EditorCharacter = nullptr;
