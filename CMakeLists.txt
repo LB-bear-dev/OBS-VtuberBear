@@ -121,6 +121,9 @@ target_sources(
     src/Editor/RigPanel.cpp
     src/Editor/RigPanel.h
     src/Editor/RigPanel.ui
+    src/Editor/RigSlotsPanel.cpp
+    src/Editor/RigSlotsPanel.h
+    src/Editor/RigSlotsPanel.ui
     src/Editor/ScreenRenderWidget.cpp
     src/Editor/ScreenRenderWidget.h
     src/Editor/Strings.h

@@ -43,6 +43,24 @@
    </attribute>
    <widget class="CharacterControlEditor::RigPanel" name="rigPanel"/>
   </widget>
+  <widget class="QDockWidget" name="rigSlotsDock">
+   <property name="minimumSize">
+    <size>
+     <width>240</width>
+     <height>0</height>
+    </size>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="windowTitle">
+    <string>Rig Slots</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="CharacterControlEditor::RigSlotsPanel" name="rigSlotsPanel"/>
+  </widget>
   <widget class="QDockWidget" name="stylesDock">
    <property name="minimumSize">
     <size>
@@ -114,6 +132,11 @@
    <class>CharacterControlEditor::RigPanel</class>
    <extends>QWidget</extends>
    <header>Editor/RigPanel.h</header>
+  </customwidget>
+  <customwidget>
+   <class>CharacterControlEditor::RigSlotsPanel</class>
+   <extends>QWidget</extends>
+   <header>Editor/RigSlotsPanel.h</header>
   </customwidget>
   <customwidget>
    <class>CharacterControlEditor::StylesPanel</class>

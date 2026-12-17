@@ -71,6 +71,13 @@ public:
 		return nullptr;
 	}
 
+	// Get the index specifically
+	int IndexOf(StrIdRef Name) const
+	{
+		const T* FoundItem = Find(Name);
+		return FoundItem ? static_cast<int>(std::distance(Items.data(), FoundItem)) : -1;
+	}
+
 	// Inserts an item at this point in the list
 	int Add(int Index, StrIdRef Prefix)
 	{
@@ -99,6 +106,19 @@ public:
 	// Removes the item at the specified index
 	bool RemoveAt(int Index)
 	{
+		if(!IndexInBounds(Index))
+		{
+			ERROR_("Index %d out of bounds, cannot remove", Index);
+			return false;
+		}
+
+		Items.erase(Items.begin() + Index);
+		return true;
+	}
+	
+	bool RemoveAt(StrIdRef Name)
+	{
+		int Index = IndexOf(Name);
 		if(!IndexInBounds(Index))
 		{
 			ERROR_("Index %d out of bounds, cannot remove", Index);

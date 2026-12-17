@@ -9,6 +9,7 @@
 #include "ui_CharacterEditorWindow.h"
 #include "CharacterRig/PathRules.h"
 #include "Editor/RigPanel.h"
+#include "Editor/RigSlotsPanel.h"
 #include "Editor/StylesPanel.h"
 #include "Editor/StyleLayersPanel.h"
 #include "Editor/Strings.h"
@@ -28,13 +29,19 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	{
 		statusBar()->showMessage(Message);
 	});
+	connect(QtUi->rigSlotsPanel, &RigSlotsPanel::StatusMessage, this, [this](const QString& Message)
+	{
+		statusBar()->showMessage(Message);
+	});
 	connect(QtUi->stylesPanel, &StylesPanel::StyleSelected, this, [this](StrIdRef StyleName)
 	{
 			QtUi->styleLayersPanel->SetCharacterStyle(EditorCharacter ? &*EditorCharacter : nullptr, StyleName);
 	});
 	connect(QtUi->rigPanel, &RigPanel::RigChanged, QtUi->styleLayersPanel, &StyleLayersPanel::RefreshStyleLayers);
+	connect(QtUi->rigSlotsPanel, &RigSlotsPanel::RigChanged, QtUi->styleLayersPanel, &StyleLayersPanel::RefreshStyleLayers);
 
 	QtUi->rigPanel->SetCharacter(nullptr, StrId());
+	QtUi->rigSlotsPanel->SetRig(nullptr);
 	QtUi->stylesPanel->SetCharacter(nullptr);
 	QtUi->styleLayersPanel->SetCharacterStyle(nullptr, StrId());
 }
@@ -56,6 +63,7 @@ void CharacterEditorWindow::OpenCharacter()
 		EditorCharacter = CharacterEditorObj::Open(ToStr(OpenedCharacter));
 		
 		QtUi->rigPanel->SetCharacter(&*EditorCharacter, StrId());
+		QtUi->rigSlotsPanel->SetRig(&EditorCharacter->Character.LocalRig);
 		QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
 		QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, StrId());
 		
@@ -103,6 +111,7 @@ void CharacterEditorWindow::NewCharacter()
 	EditorCharacter = CharacterEditorObj::New(CharacterName);	
 	
 	QtUi->rigPanel->SetCharacter(&*EditorCharacter, DefaultLayerName);
+	QtUi->rigSlotsPanel->SetRig(&EditorCharacter->Character.LocalRig);
 	QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
 	QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, DefaultStyleName);
 	

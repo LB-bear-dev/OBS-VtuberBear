@@ -74,7 +74,7 @@ void StylesPanel::StyleItemChanged(QTreeWidgetItem* Current)
 	{
 		SelectedStyleGroupName.clear();
 		Q_EMIT StyleSelected(u8"");
-		Q_EMIT StyleSelected(u8"");
+		Q_EMIT StyleGroupSelected(u8"");
 		return;
 	}
 	
