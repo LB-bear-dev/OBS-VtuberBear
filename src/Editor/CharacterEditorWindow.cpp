@@ -33,6 +33,10 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	{
 		statusBar()->showMessage(Message);
 	});
+	connect(QtUi->styleLayersPanel, &StyleLayersPanel::StatusMessage, this, [this](const QString& Message)
+	{
+		statusBar()->showMessage(Message);
+	});
 	connect(QtUi->stylesPanel, &StylesPanel::StyleSelected, this, [this](StrIdRef StyleName)
 	{
 			QtUi->styleLayersPanel->SetCharacterStyle(EditorCharacter ? &*EditorCharacter : nullptr, StyleName);

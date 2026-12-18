@@ -1,17 +1,19 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #include "Editor/StyleLayersPanel.h"
 
+#include <QInputDialog>
 #include <QtWidgets/QCheckBox>
-#include <QtWidgets/QDialog>
-#include <QtWidgets/QDialogButtonBox>
+#include <QtWidgets/QFileDialog>
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QMenu>
+#include <QtWidgets/QMessageBox>
 #include <util/base.h>
 
 #include "PCH.h"
 #include "Strings.h"
 #include "ui_StyleLayersPanel.h"
 #include "CharacterControlCore/Messaging.h"
+#include "CharacterRig/PathRules.h"
 #include "Editor/CharacterEditorObj.h"
 
 using namespace CharacterControlEditor;
@@ -61,6 +63,12 @@ std::vector<SlotStateMap> BuildSlotCombinationMap(const std::vector<RigSlot>& Ri
 			SlotCombos = std::move(SlotCombosGen);
 		}
 	}
+	
+	// Re add an empty one for the default
+	if(!PickedSlots.empty())
+	{		
+		SlotCombos.push_back(SlotStateMap({}));
+	}
 	return SlotCombos;
 }
 }
@@ -102,7 +110,94 @@ void StyleLayersPanel::SetCharacterStyle(CharacterEditorObj* NewCharacter, StrId
 	RefreshStyleLayers();
 }
 
-CharacterControlOBS::Style* StyleLayersPanel::GetSelectedStyle() const
+std::optional<FilePath> StyleLayersPanel::CopyImageToCharacterFolder(FilePathRef Folder, FilePathRef ImagePath)
+{
+	std::error_code EC;
+	std::filesystem::create_directories(Folder / "Images", EC);
+	
+	FilePath FullPath(Folder / "Images" / ImagePath.filename());
+	while(exists(FullPath))
+	{
+		QMessageBox ReplaceDialog(QMessageBox::Icon::Question, "Replace Existing Image?", 
+			"Image already exists, replace it?", QMessageBox::NoButton, this);
+		auto ReplaceButton = ReplaceDialog.addButton("Replace", QMessageBox::ButtonRole::YesRole);
+		auto ChooseNameButton = ReplaceDialog.addButton("Choose Name", QMessageBox::ButtonRole::NoRole);
+		auto CancelButton = ReplaceDialog.addButton("Cancel", QMessageBox::ButtonRole::RejectRole);
+		
+		ReplaceDialog.exec();
+		
+		// Decided not to save
+		if(ReplaceDialog.clickedButton() == CancelButton)
+		{
+			return {};
+		}
+		
+		// go to copying the file even though it already exists
+		if(ReplaceDialog.clickedButton() == ReplaceButton)
+		{
+			break;
+		}
+		
+		// pick a new name inside the character folder, re check if the name is unique
+		if(ReplaceDialog.clickedButton() == ChooseNameButton)
+		{		
+			auto NewNameDialog = QInputDialog::getText(this, "New Name?", 
+			"What do you want to rename to?", QLineEdit::Normal, 
+			ToQString(FullPath.filename().u8string()));
+		
+			if(auto NewPath = ResolveInsideFolder(Folder / "Images", ToStr(NewNameDialog)))
+			{
+				FullPath = NewPath->replace_extension(ImagePath.extension());
+			}
+		}
+	}
+	
+	copy_file(ImagePath, FullPath, std::filesystem::copy_options::overwrite_existing, EC);
+	if(EC)
+	{
+		Q_EMIT StatusMessage("Copy to character folder failed");
+		return {};
+	}
+	
+	return MakeRelativeToFolder(Folder, FullPath);
+}
+
+void StyleLayersPanel::PickImage(const SlotStateMap& States)
+{
+	Style* SelectedStyle = GetSelectedStyle();
+	StyleLayer* SelectedLayer = SelectedStyle ? SelectedStyle->GetLayer(SelectedStyleLayerName) : nullptr;
+	if(!SelectedLayer)
+	{
+		return;
+	}
+	
+	// Find this character's folder. We are assuming that this character exists in its folder structure
+	if(const auto CharacterFolder = GetCharacterFolder(EditorCharacter->Name))
+	{
+		// Open a file dialog to find your image, starting inside the folder
+		const auto ChosenImage = QFileDialog::getOpenFileName(this, "Choose Image", ToQString(CharacterFolder->u8string()),
+			"Images  (*.png *.jpg *.jpeg *.gif *.bmp *.tga *.psd)");
+		
+		FilePath ChosenImagePath(ToStr(ChosenImage));
+		
+		if(!ChosenImage.isEmpty())
+		{
+			auto FinalImagePath = MakeRelativeToFolder(*CharacterFolder, ChosenImagePath);
+			if(!FinalImagePath.has_value())
+			{
+				FinalImagePath = CopyImageToCharacterFolder(*CharacterFolder, ChosenImagePath);
+			} 
+				
+			if(FinalImagePath.has_value())
+			{
+				SelectedLayer->SetImage(States, StyleImage{.File = FinalImagePath->generic_u8string()});
+				ShowStyleLayerSlots();
+			}
+		}
+	}
+}
+
+Style* StyleLayersPanel::GetSelectedStyle() const
 {
 	return EditorCharacter ? EditorCharacter->Character.GetStyle(SelectedStyleName) : nullptr;
 }
@@ -127,11 +222,11 @@ void StyleLayersPanel::RefreshStyleLayers()
 	// (so we don't display old layers that are no longer in the rig).
 	// Save removing stale fields from the file to a different button, this just decides not to display them.
 	setEnabled(true);
-	for(const auto& Key : SelectedStyle->Layers | std::views::keys)
+	for(const auto& LayerName : SelectedStyle->Layers | std::views::keys)
 	{
-		if(EditorCharacter->Character.GetRigLayer(Key))
+		if(EditorCharacter->Character.GetRigLayer(LayerName))
 		{
-			QtUi->styleLayerList->addItem(ToQString(Key));
+			QtUi->styleLayerList->addItem(ToQString(LayerName));
 		}
 	}
 	
@@ -209,13 +304,17 @@ void StyleLayersPanel::ShowStyleLayerSlots()
 		const auto BrowseButton = new QToolButton(Row);
 		BrowseButton->setText("...");
 		RowLayout->addWidget(BrowseButton);
+		connect(BrowseButton, &QToolButton::clicked, this, [this, Combo]
+		{
+			PickImage(Combo);
+		}, Qt::QueuedConnection);
 		
 		QStringList StateNames;
 		for(const auto& [SlotName, StateName] : Combo)
 		{
 			StateNames.append(ToQString(StateName));
 		}
-		const QString Label = StateNames.isEmpty() ? QString("Image") : StateNames.join(", ");
+		const QString Label = StateNames.isEmpty() ? QString("Default") : StateNames.join(", ");
 
 		QtUi->styleLayerSlotsLayout->addRow(Label, Row);
 	}

@@ -50,6 +50,18 @@ std::optional<FilePath> CharacterControlOBS::ResolveInsideFolder(FilePathRef Fol
 	return Folder / Relative;
 }
 
+std::optional<FilePath> CharacterControlOBS::MakeRelativeToFolder(FilePathRef Folder, FilePathRef Path)
+{
+	std::error_code EC;
+	FilePath RelPath = std::filesystem::relative(Path, Folder, EC);
+	if(!EC && ResolveInsideFolder(Folder, RelPath.u8string()))
+	{
+		return RelPath;
+	}
+	
+	return {};
+}
+
 Str CharacterControlOBS::LogPath(FilePathRef Path)
 {
 	const std::u8string Utf8 = Path.u8string();

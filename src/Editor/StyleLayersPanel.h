@@ -3,6 +3,7 @@
 #include <memory>
 #include <QtWidgets/QWidget>
 #include "CharacterControlCore/CoreTypes.h"
+#include "CharacterRig/Rig.h"
 
 namespace Ui
 {
@@ -32,7 +33,14 @@ public:
 
 	// Given a selected style, re-adds all the layers the style interacts with
 	void RefreshStyleLayers();
-private:
+	
+Q_SIGNALS:
+	void StatusMessage(const QString& Message);
+	
+private:	
+	std::optional<FilePath> CopyImageToCharacterFolder(FilePathRef Folder, FilePathRef ImagePath);
+	void PickImage(const CharacterControlOBS::SlotStateMap& States);
+	
 	CharacterControlOBS::Style* GetSelectedStyle() const;
 
 	void ClearStyleLayerSlots();
