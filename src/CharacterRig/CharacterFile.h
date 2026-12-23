@@ -5,6 +5,7 @@
 #include <vector>
 #include <glaze/forward.hpp>
 #include "CharacterControlCore/CoreTypes.h"
+#include "CharacterRig/Attribute.h"
 #include "CharacterRig/NamedList.h"
 #include "CharacterRig/Rig.h"
 #include "CharacterRig/Style.h"
@@ -64,6 +65,10 @@ struct CharacterFile
 	
 	// Gets a layer from any associated rig (the local rig, or any loaded rig reference) that has this name
 	const RigLayer* GetRigLayer(StrRef LayerName) const;
+
+	// Evaluate each logic statement that activates each style, and return a priority ordered
+	// list of styles who meet all of their conditions
+	std::vector<const Style*> EvaluateStyles(const AttributeMap& Attributes) const;
 
 	bool operator==(const CharacterFile&) const = default;
 };

@@ -31,14 +31,14 @@ CharacterControlOBS::ActiveCharacters& CharacterControlOBS::ActiveCharacters::Ge
 	return Singleton;
 }
 
-void CharacterControlOBS::ActiveCharacters::MakeActiveCharacter(const std::string& Name, Character&& NewCharacter)
+void CharacterControlOBS::ActiveCharacters::MakeActiveCharacter(const std::string& Name, CharacterInstance&& NewCharacter)
 {
-	auto NewCharacterPtr = std::make_shared<Character>(std::move(NewCharacter));
+	auto NewCharacterPtr = std::make_shared<CharacterInstance>(std::move(NewCharacter));
 	const std::scoped_lock Lock(CharactersMutex);
 	Characters.emplace(Name, std::move(NewCharacterPtr));
 }
 
-std::shared_ptr<CharacterControlOBS::Character> CharacterControlOBS::ActiveCharacters::RemoveActiveCharacter(const std::string& Name)
+std::shared_ptr<CharacterControlOBS::CharacterInstance> CharacterControlOBS::ActiveCharacters::RemoveActiveCharacter(const std::string& Name)
 {
 	const std::scoped_lock Lock(CharactersMutex);
 	const auto FoundIt = Characters.find(Name);
@@ -48,12 +48,12 @@ std::shared_ptr<CharacterControlOBS::Character> CharacterControlOBS::ActiveChara
 		return nullptr;
 	}
 
-	std::shared_ptr<Character> Removed = std::move(FoundIt->second);
+	std::shared_ptr<CharacterInstance> Removed = std::move(FoundIt->second);
 	Characters.erase(FoundIt);
 	return Removed;
 }
 
-std::shared_ptr<CharacterControlOBS::Character> CharacterControlOBS::ActiveCharacters::GetActiveCharacter(const std::string& Name)
+std::shared_ptr<CharacterControlOBS::CharacterInstance> CharacterControlOBS::ActiveCharacters::GetActiveCharacter(const std::string& Name)
 {
 	const std::scoped_lock Lock(CharactersMutex);
 

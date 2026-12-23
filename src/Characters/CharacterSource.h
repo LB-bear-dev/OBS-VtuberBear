@@ -67,9 +67,9 @@ private:
 			Settings = SourceData.Current;
 		}
 
-		ActiveCharacters::Get().MakeActiveCharacter(Settings.Name, Character());
+		ActiveCharacters::Get().MakeActiveCharacter(Settings.Name, CharacterInstance());
 
-		if(const std::shared_ptr<Character> ActiveCharacter = ActiveCharacters::Get().GetActiveCharacter(Settings.Name))
+		if(const std::shared_ptr<CharacterInstance> ActiveCharacter = ActiveCharacters::Get().GetActiveCharacter(Settings.Name))
 		{
 			if(CharacterControlRender::ImageLayer* DefaultLayer = ActiveCharacter->GetImageRoot().GetLayerByName("default"))
 			{
@@ -177,7 +177,7 @@ private:
 		UNUSED_PARAMETER(Seconds);
 
 		auto* SourceData = static_cast<Source*>(Data);
-		std::shared_ptr<Character> ActiveCharacter;
+		std::shared_ptr<CharacterInstance> ActiveCharacter;
 		{
 			const std::scoped_lock Lock(SourceData->SettingsMutex);
 			if(!SourceData->IsLive())
@@ -229,7 +229,7 @@ private:
 	static void Render(void* Data, gs_effect_t* Effect)
 	{
 		const auto* SourceData = static_cast<const Source*>(Data);
-		std::shared_ptr<Character> ActiveCharacter;
+		std::shared_ptr<CharacterInstance> ActiveCharacter;
 		{
 			const std::scoped_lock Lock(SourceData->SettingsMutex);
 			if(!SourceData->Active)

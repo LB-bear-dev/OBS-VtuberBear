@@ -1,6 +1,7 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #pragma once
 #include <map>
+#include <optional>
 #include <vector>
 #include "CharacterControlCore/CoreTypes.h"
 #include "CharacterRig/Attribute.h"
@@ -18,7 +19,7 @@ struct RigLayer
 	StrId Name;
 
 	// If any, should this layer be relative to any other layer?
-	StrId Parent;
+	std::optional<StrId> Parent;
 
 	bool operator==(const RigLayer&) const = default;
 };

@@ -434,6 +434,11 @@ bool LoadPsd(FilePathRef FileName, CharacterControlRender::FileImageLibrary& Ima
 }
 }
 
+bool CharacterControlRender::FileLayer::IsValid() const
+{
+	return Image && Image->texture;
+}
+
 const std::vector<StrId>& CharacterControlRender::WatchedFileImageLibrary::GetImageNames() const
 {
 	return ImageNames;
@@ -452,7 +457,7 @@ bool CharacterControlRender::WatchedFileImageLibrary::UpdateInternal()
 		Success = LoadPsd(GetPath(), *GetMutable(), MaxResolution);
 	} else
 	{
-		const StrId Name = !OverrideName.empty() ? OverrideName : GetPath().stem().u8string();
+		const StrId Name = GetPath().stem().u8string();
 		const FileLayer& AddedLayer = GetMutable()->emplace(Name, FileLayer{.Image = std::make_unique<gs_image_file_ex>(), .ZOrder = 0, .Offset = {.x = 0, .y = 0}}).first->second;
 		Success = LoadImage(GetPath(), AddedLayer.Image.get());
 	}
@@ -488,11 +493,6 @@ void CharacterControlRender::WatchedFileImageLibrary::DisposeInternal()
 
 void CharacterControlRender::CharacterImageLibrary::AddImageLibrary(FilePathRef Path)
 {
-	AddImageLibrary(Path, u8"");
-}
-
-void CharacterControlRender::CharacterImageLibrary::AddImageLibrary(FilePathRef Path, StrIdRef OverrideName)
-{
 	// Already exists
 	if(std::ranges::any_of(ImageLibraries,
 		[&Path](const auto& ImgLib)
@@ -514,38 +514,9 @@ void CharacterControlRender::CharacterImageLibrary::AddImageLibrary(FilePathRef 
 	}
 
 	// Load, put in this image and put in global library
-	const auto Ptr = std::make_shared<WatchedFileImageLibrary>(Path, OverrideName);
+	const auto Ptr = std::make_shared<WatchedFileImageLibrary>(Path);
 	ImageLibraries.push_back(Ptr);
 	LoadedImageLibraries[Path] = Ptr;
-}
-
-std::vector<StrId> CharacterControlRender::CharacterImageLibrary::GetValidImageNames() const
-{
-	std::vector<StrId> List;
-
-	for(const auto& ImageLibrary : ImageLibraries)
-	{
-		const std::vector<StrId>& Names = ImageLibrary->GetImageNames();
-		List.insert(List.end(), Names.begin(), Names.end());
-	}
-
-	return List;
-}
-
-gs_image_file_ex* CharacterControlRender::CharacterImageLibrary::GetImageFromName(StrIdRef Name) const
-{
-	for(const auto& ImageLibrary : ImageLibraries)
-	{
-		if(const FileImageLibrary* ImageFile = ImageLibrary->Get())
-		{
-			if(const auto FoundIt = ImageFile->find(Name); FoundIt != ImageFile->end())
-			{
-				return FoundIt->second.Image.get();
-			}
-		}
-	}
-
-	return nullptr;
 }
 
 const CharacterControlRender::FileImageLibrary* CharacterControlRender::CharacterImageLibrary::GetLayers(FilePathRef Path) const
@@ -558,6 +529,21 @@ const CharacterControlRender::FileImageLibrary* CharacterControlRender::Characte
 		}
 	}
 
+	return nullptr;
+}
+
+const CharacterControlRender::FileLayer* CharacterControlRender::CharacterImageLibrary::FindLayer(FilePathRef Path, const std::optional<StrId>& Layer) const
+{
+	if(const FileImageLibrary* ImageLibrary = GetLayers(Path))
+	{
+		// If the image library has layers, pass the layer name. Otherwise there should only be one entry with the filename as the key
+		const auto FoundImage = ImageLibrary->find(Layer.value_or(Path.stem().u8string()));
+		if(FoundImage != ImageLibrary->end())
+		{
+			return &FoundImage->second;
+		}
+	}
+	
 	return nullptr;
 }
 

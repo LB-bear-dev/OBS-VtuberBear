@@ -4,7 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <unordered_map>
-#include "Characters/Character.h"
+#include "Characters/CharacterInstance.h"
 
 namespace CharacterControlOBS
 {
@@ -15,16 +15,16 @@ class ActiveCharacters
 public:
 	static ActiveCharacters& Get();
 
-	void MakeActiveCharacter(const std::string& Name, Character&& NewCharacter);
+	void MakeActiveCharacter(const std::string& Name, CharacterInstance&& NewCharacter);
 
-	std::shared_ptr<Character> RemoveActiveCharacter(const std::string& Name);
+	std::shared_ptr<CharacterInstance> RemoveActiveCharacter(const std::string& Name);
 
-	std::shared_ptr<Character> GetActiveCharacter(const std::string& Name);
+	std::shared_ptr<CharacterInstance> GetActiveCharacter(const std::string& Name);
 
 private:
 	static ActiveCharacters Singleton;
 
 	std::mutex CharactersMutex;
-	std::unordered_map<std::string, std::shared_ptr<Character>> Characters;
+	std::unordered_map<std::string, std::shared_ptr<CharacterInstance>> Characters;
 };
 }

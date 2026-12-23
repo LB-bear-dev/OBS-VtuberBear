@@ -155,6 +155,23 @@ const RigLayer* CharacterFile::GetRigLayer(StrRef LayerName) const
 	return nullptr;
 }
 
+std::vector<const Style*> CharacterFile::EvaluateStyles(const AttributeMap& Attributes) const
+{
+	std::vector<const Style*> ActiveStyles;
+	for(const auto& [Name, Styles] : StyleGroups)
+	{
+		for(const Style& Style : Styles)
+		{
+			if(Style.When.Evaluate(Attributes))
+			{
+				ActiveStyles.push_back(&Style);
+			}
+		}
+	}
+	
+	return ActiveStyles;
+}
+
 std::shared_ptr<const CharacterFile> CharacterControlOBS::FindCharacterByName(StrRef Name)
 {
 	const auto Found = LoadedCharacters.find(Name);

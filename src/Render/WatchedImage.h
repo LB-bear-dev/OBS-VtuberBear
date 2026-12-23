@@ -1,6 +1,7 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #pragma once
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <CharacterControlCore/WatchedFile.h>
@@ -14,6 +15,8 @@ struct FileLayer
 	std::unique_ptr<gs_image_file_ex> Image;
 	int ZOrder; // What is on top of what in the file
 	b2Vec2 Offset{};
+	
+	bool IsValid() const;
 };
 
 // Filename/layer name is the key
@@ -23,11 +26,6 @@ class WatchedFileImageLibrary final : public CharacterControlCore::WatchedFile<F
 {
 public:
 	explicit WatchedFileImageLibrary(FilePathRef Filename) : WatchedFile(Filename), MaxResolution{.x = 0, .y = 0}
-	{
-		Update();
-	}
-
-	WatchedFileImageLibrary(FilePathRef Filename, StrId OverrideName) : WatchedFile(Filename), OverrideName(std::move(OverrideName)), MaxResolution{.x = 0, .y = 0}
 	{
 		Update();
 	}
@@ -52,7 +50,6 @@ protected:
 
 private:
 	std::vector<StrId> ImageNames;
-	StrId OverrideName;
 
 	b2Vec2 MaxResolution{};
 };
@@ -61,10 +58,8 @@ class CharacterImageLibrary
 {
 public:
 	void AddImageLibrary(FilePathRef Path);
-	void AddImageLibrary(FilePathRef Path, StrIdRef OverrideName);
-	std::vector<StrId> GetValidImageNames() const;
-	gs_image_file_ex* GetImageFromName(StrIdRef Name) const;
 	const FileImageLibrary* GetLayers(FilePathRef Path) const;
+	const FileLayer* FindLayer(FilePathRef Path, const std::optional<StrId>& Layer) const;
 
 	b2Vec2 GetMaxResolution() const;
 

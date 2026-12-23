@@ -65,7 +65,7 @@ std::vector<SlotStateMap> BuildSlotCombinationMap(const std::vector<RigSlot>& Ri
 	}
 	
 	// Re add an empty one for the default
-	if(!PickedSlots.empty())
+	if(!SlotCombos.front().empty())
 	{		
 		SlotCombos.push_back(SlotStateMap({}));
 	}

@@ -108,8 +108,8 @@ target_sources(
   PRIVATE
     src/Characters/ActiveCharacters.cpp
     src/Characters/ActiveCharacters.h
-    src/Characters/Character.cpp
-    src/Characters/Character.h
+    src/Characters/CharacterInstance.cpp
+    src/Characters/CharacterInstance.h
     src/Characters/CharacterSource.h
     src/Editor/CharacterEditor.cpp
     src/Editor/CharacterEditor.h
@@ -136,8 +136,6 @@ target_sources(
     src/PCH.h
     src/plugin-macros.h
     src/plugin-main.cpp
-    src/Render/ImageLayer.cpp
-    src/Render/ImageLayer.h
     src/Render/WatchedImage.cpp
     src/Render/WatchedImage.h
 )

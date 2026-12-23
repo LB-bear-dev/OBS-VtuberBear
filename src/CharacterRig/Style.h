@@ -60,6 +60,9 @@ struct StyleLayer
 	// For a layer in a style, we've decided which slots apply. One image corresponds to each permutation of the states in each slot the layer adds.
 	void SetImage(const SlotStateMap& States, StyleImage Image);
 
+	// Gets the image that corresponds to the slot choice
+	const StyleImage* FindImage(const SlotStateMap& ActiveStates) const;
+
 	bool operator==(const StyleLayer&) const = default;
 };
 using StyleLayerMap = std::map<StrId, StyleLayer>;
