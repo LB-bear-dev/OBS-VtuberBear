@@ -90,7 +90,6 @@ void StylesPanel::StyleItemChanged(QTreeWidgetItem* Current)
 
 void StylesPanel::SetToDefaultStyle()
 {
-	SelectedStyleGroupName.clear();
 	Q_EMIT StyleGroupSelected(u8"");
 	
 	// If one exists, get the fir
@@ -99,12 +98,14 @@ void StylesPanel::SetToDefaultStyle()
 		const auto& [Name, Styles] = EditorCharacter->Character.StyleGroups()[0];
 		if(!Styles().empty())
 		{
-			Q_EMIT StyleSelected(Styles()[0].Name);
+			SelectedStyleGroupName = Styles()[0].Name;
+			Q_EMIT StyleSelected(SelectedStyleGroupName);
 			RefreshStyleTree();
 			return;
 		}
 	}
 	
 	Q_EMIT StyleSelected(u8"");
+	SelectedStyleGroupName.clear();
 	RefreshStyleTree();
 }

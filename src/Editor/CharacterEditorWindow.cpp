@@ -46,7 +46,7 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 		QtUi->styleLayersPanel->RefreshStyleLayers();
 		UpdateCharacter();
 	});
-	connect(QtUi->rigSlotsPanel, &RigSlotsPanel::RigChanged, [this]()
+	connect(QtUi->rigSlotsPanel, &RigSlotsPanel::RigChanged, this, [this]()
 	{
 		QtUi->styleLayersPanel->RefreshStyleLayers();
 		UpdateCharacter();
