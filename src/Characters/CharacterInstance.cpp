@@ -10,8 +10,7 @@
 
 using namespace CharacterControlOBS;
 
-CharacterInstance::CharacterInstance(const CharacterFile& SourceFile, const FilePathRef SourceFolder)
-	: CharacterSourceFile(SourceFile), Folder(SourceFolder)
+CharacterInstance::CharacterInstance(const CharacterFile& SourceFile) : CharacterSourceFile(SourceFile)
 {	
 	// Preload all of the images we will need from all slot images in all layers for
 	// every style.
@@ -25,7 +24,7 @@ CharacterInstance::CharacterInstance(const CharacterFile& SourceFile, const File
 				{
 					if(!Entry.Image.File.empty())
 					{
-						Images.AddImageLibrary(Folder / Entry.Image.File);
+						Images.AddImageLibrary(CharacterSourceFile.CharacterFolder / Entry.Image.File);
 					}
 				}
 			}
@@ -49,7 +48,7 @@ void CharacterInstance::ResolveAsync(const AttributeList& Attributes)
 void CharacterInstance::Render(const gs_effect_t* Effect) const
 {
 	constexpr float DebugMarkerColor[] {0.0f, 0.5f, 0.5f, 1.0f};
-	gs_debug_marker_begin_format(DebugMarkerColor, "Character %s", Folder.filename().u8string().c_str());
+	gs_debug_marker_begin_format(DebugMarkerColor, "Character %s", CharacterSourceFile.CharacterFolder.filename().u8string().c_str());
 	
 	const bool Previous = gs_framebuffer_srgb_enabled();
 	gs_enable_framebuffer_srgb(true);
@@ -111,7 +110,7 @@ ResolvedLayerList CharacterInstance::ResolveLayersAsync(const AttributeList& Att
 					FoundLayer->Pivot = ActiveLayer.Pivot;
 					if(const StyleImage* Image = ActiveLayer.FindImage(ActiveSlots))
 					{
-						FoundLayer->RenderImage = Images.FindLayer(Folder / Image->File, Image->Layer);
+						FoundLayer->RenderImage = Images.FindLayer(CharacterSourceFile.CharacterFolder / Image->File, Image->Layer);
 					}
 				}
 			}

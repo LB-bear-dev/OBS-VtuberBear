@@ -33,7 +33,7 @@ using ResolvedLayerList = NamedList<ResolvedLayer>;
 class CharacterInstance
 {
 public:
-	CharacterInstance(const CharacterFile& SourceFile, const FilePathRef SourceFolder);
+	CharacterInstance(const CharacterFile& SourceFile);
 
 	// Figures out based on the current attributes what the layers are we need to draw. This can happen
 	// off the render thread so we need to synchronize with the render thread.
@@ -58,7 +58,6 @@ private:
 	// This means each instance is frozen whenever it was created, so if you want to see changes to the character file
 	// you have to remake the instance. Should make it safe to do updates async
 	const CharacterFile CharacterSourceFile;
-	const FilePath Folder;
 	
 	// This pulls from a shared library (in case we reuse a character etc.) but should live on the render thread.
 	// If we want to do async loading I expect the Image Library would be responsible for loading somewhere else

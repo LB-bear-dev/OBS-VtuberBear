@@ -76,6 +76,38 @@ CharacterFile CharacterFile::Load(StrRef Name)
 		RigRef.Load(Name);
 	}
 
+	Character.CharacterFolder = *Folder;
+	return Character;
+}
+
+CharacterFile CharacterFile::New(StrRef Name)
+{
+	CharacterFile Character;
+	
+	const std::optional<FilePath> Folder = GetCharacterFolder(Name);
+	if(!Folder)
+	{
+		ERROR_("\"%s\" is not a valid character name.", Name.c_str());
+		return Character;
+	}
+	
+	Character.CharacterFolder = *Folder;
+	
+	// This is the minimum amount of setup to get a single image to show up.
+	RigLayer DefaultLayer;
+	DefaultLayer.Name = DefaultLayerName;
+	Character.LocalRig.Layers.EmplaceAppend(std::move(DefaultLayer));
+	
+	Style NewStyle;
+	NewStyle.Name = DefaultStyleName;
+	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
+	NewStyle.Layers.try_emplace(DefaultLayerName);
+	
+	StyleGroup NewStyleGroup;
+	NewStyleGroup.Name = DefaultGroupStyleName;
+	NewStyleGroup.Styles.EmplaceAppend(std::move(NewStyle));
+	Character.StyleGroups.EmplaceAppend(std::move(NewStyleGroup));
+	
 	return Character;
 }
 
@@ -89,12 +121,18 @@ void CharacterFile::LoadAll()
 	}
 }
 
-bool CharacterFile::Save(FilePathRef Folder) const
+bool CharacterFile::Save() const
 {
-	const FilePath Path = CharacterFilePath(Folder);
+	if(CharacterFolder.empty())
+	{
+		ERROR_("Cannot write character, name is empty.");
+		return false;
+	}
+
+	const FilePath Path = CharacterFilePath(CharacterFolder);
 
 	std::error_code Ec;
-	std::filesystem::create_directories(Folder, Ec);
+	std::filesystem::create_directories(CharacterFolder, Ec);
 
 	std::string FileContents;
 	if(const auto Error = glz::write<glz::opts{.minified = true}>(*this, FileContents))

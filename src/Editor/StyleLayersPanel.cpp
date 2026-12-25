@@ -88,7 +88,7 @@ StyleLayersPanel::StyleLayersPanel(QWidget* Parent)
 		else
 		{
 			SelectedStyleLayerName = ToStr(Current->text());
-			ShowStyleLayerSlots();
+			ShowStyleLayerSlots();			
 		}
 		UpdateStyleLayerButtons();
 	});
@@ -191,7 +191,8 @@ void StyleLayersPanel::PickImage(const SlotStateMap& States)
 			if(FinalImagePath.has_value())
 			{
 				SelectedLayer->SetImage(States, StyleImage{.File = FinalImagePath->generic_u8string()});
-				ShowStyleLayerSlots();
+				ShowStyleLayerSlots();				
+				Q_EMIT StyleChanged();
 			}
 		}
 	}
@@ -380,7 +381,8 @@ void StyleLayersPanel::AddStyleLayerClicked(StrIdRef LayerName)
 	if(SelectedStyle->AddLayer(LayerName))
 	{
 		SelectedStyleLayerName = LayerName;
-		RefreshStyleLayers();
+		RefreshStyleLayers();		
+		Q_EMIT StyleChanged();
 	}
 }
 
@@ -394,7 +396,8 @@ void StyleLayersPanel::RemoveStyleLayerClicked()
 
 	if(SelectedStyle->RemoveLayer(SelectedStyleLayerName))
 	{
-		RefreshStyleLayers();
+		RefreshStyleLayers();		
+		Q_EMIT StyleChanged();
 	}
 }
 
@@ -459,6 +462,8 @@ void StyleLayersPanel::ChooseSlotsButtonClicked()
 				SelectedLayer->RemoveSlot(ToStr(Slot->text()));
 			}
 		}	
+
+		Q_EMIT StyleChanged();
 	}
 
 	ShowStyleLayerSlots();

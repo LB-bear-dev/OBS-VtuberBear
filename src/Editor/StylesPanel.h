@@ -35,6 +35,8 @@ private:
 	
 	// When a style item is selected
 	void StyleItemChanged(QTreeWidgetItem* Current);
+	
+	void SetToDefaultStyle();
 
 	std::unique_ptr<Ui::StylesPanel> QtUi;
 	CharacterEditorObj* EditorCharacter = nullptr;

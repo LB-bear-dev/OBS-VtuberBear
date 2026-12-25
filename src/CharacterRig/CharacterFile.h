@@ -4,6 +4,8 @@
 #include <memory>
 #include <vector>
 #include <glaze/forward.hpp>
+#include <glaze/core/common.hpp>
+
 #include "CharacterControlCore/CoreTypes.h"
 #include "CharacterRig/Attribute.h"
 #include "CharacterRig/NamedList.h"
@@ -53,9 +55,15 @@ struct CharacterFile
 	// the most recently activated style wins.
 	StyleGroupList StyleGroups;
 	
+	// Where did this file come from? Lots of things want to know where this folder is and the plugin creates
+	// a relative folder structure for each character to store its assets, so knowing this turns out to be pretty
+	// useful
+	FilePath CharacterFolder;
+	
 	// Loading, saving
 	static CharacterFile Load(StrRef Name);
-	bool Save(FilePathRef Folder) const;
+	static CharacterFile New(StrRef Name);
+	bool Save() const;
 
 	// Loads every character into the loaded characters array
 	static void LoadAll();
@@ -83,4 +91,12 @@ template<>
 struct glz::meta<CharacterControlOBS::RigRef>
 {
 	static constexpr auto value = &CharacterControlOBS::RigRef::Name;
+};
+template<>
+struct glz::meta<CharacterControlOBS::CharacterFile>
+{
+	using T = CharacterControlOBS::CharacterFile;
+	static constexpr auto value = object(
+		"LocalRig", &T::LocalRig, "Rigs", &T::Rigs,
+		"Aliases", &T::Aliases, "StyleGroups", &T::StyleGroups);
 };

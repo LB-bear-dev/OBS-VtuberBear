@@ -20,7 +20,7 @@ class Seat
 {
 public:	
 	// Puts a character into this seat
-	void SetCharacter(CharacterFileRef SourceFile, FilePathRef SourceFolder);
+	void SetCharacter(CharacterFileRef SourceFile);
 	
 	// Removes a character from the seat
 	void ClearCharacter();

@@ -5,9 +5,9 @@
 #include <obs.h>
 
 using namespace CharacterControlOBS;
-void Seat::SetCharacter(CharacterFileRef SourceFile, FilePathRef SourceFolder)
+void Seat::SetCharacter(CharacterFileRef SourceFile)
 {
-	auto NewInstance = std::make_unique<CharacterInstance>(SourceFile, SourceFolder);
+	auto NewInstance = std::make_unique<CharacterInstance>(SourceFile);
 	MaxResolution = NewInstance->GetMaxResolution();
 	
 	// Make sure the incoming instance matches the current attribute state

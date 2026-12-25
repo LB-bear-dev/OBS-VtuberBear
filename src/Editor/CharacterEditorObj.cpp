@@ -37,34 +37,14 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 {
 	CharacterEditorObj EditorCharacter;
 	EditorCharacter.Name = CharacterName;
-	
-	// This is the minimum amount of setup to get a single image to show up.
-	RigLayer DefaultLayer;
-	DefaultLayer.Name = DefaultLayerName;
-	EditorCharacter.Character.LocalRig.Layers.EmplaceAppend(std::move(DefaultLayer));
-	
-	Style NewStyle;
-	NewStyle.Name = DefaultStyleName;
-	NewStyle.When.Groups.emplace_back().Op = Condition::Operator::All;
-	NewStyle.Layers.try_emplace(DefaultLayerName);
-	
-	StyleGroup NewStyleGroup;
-	NewStyleGroup.Name = DefaultGroupStyleName;
-	NewStyleGroup.Styles.EmplaceAppend(std::move(NewStyle));
-	EditorCharacter.Character.StyleGroups.EmplaceAppend(std::move(NewStyleGroup));
+	EditorCharacter.Character = CharacterFile::New(CharacterName);
 	
 	return EditorCharacter;
 }
 
 bool CharacterEditorObj::Save() const
 {
-	const std::optional<FilePath> Folder = GetCharacterFolder(Name);
-	if(!Folder)
-	{
-		return false;
-	}
-
-	bool AllSaved = Character.Save(*Folder);
+	bool AllSaved = Character.Save();
 
 	for(const RigEditorObj& RigDoc : Rigs)
 	{

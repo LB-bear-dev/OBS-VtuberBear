@@ -35,6 +35,7 @@ public:
 	void RefreshStyleLayers();
 	
 Q_SIGNALS:
+	void StyleChanged();
 	void StatusMessage(const QString& Message);
 	
 private:	

@@ -26,9 +26,7 @@ StylesPanel::~StylesPanel() = default;
 void StylesPanel::SetCharacter(CharacterEditorObj* NewCharacter)
 {
 	EditorCharacter = NewCharacter;
-	SelectedStyleGroupName.clear();
-	RefreshStyleTree();
-	Q_EMIT StyleSelected(SelectedStyleGroupName);
+	SetToDefaultStyle();
 }
 
 void StylesPanel::RefreshStyleTree()
@@ -72,9 +70,7 @@ void StylesPanel::StyleItemChanged(QTreeWidgetItem* Current)
 {
 	if(!Current)
 	{
-		SelectedStyleGroupName.clear();
-		Q_EMIT StyleSelected(u8"");
-		Q_EMIT StyleGroupSelected(u8"");
+		SetToDefaultStyle();
 		return;
 	}
 	
@@ -84,11 +80,31 @@ void StylesPanel::StyleItemChanged(QTreeWidgetItem* Current)
 	if(IsGroup)
 	{
 		Q_EMIT StyleGroupSelected(SelectedStyleGroupName);
-		Q_EMIT StyleSelected(u8"");
 	}
 	else
 	{
 		Q_EMIT StyleSelected(SelectedStyleGroupName);
 		Q_EMIT StyleGroupSelected(u8"");
 	}
+}
+
+void StylesPanel::SetToDefaultStyle()
+{
+	SelectedStyleGroupName.clear();
+	Q_EMIT StyleGroupSelected(u8"");
+	
+	// If one exists, get the fir
+	if(EditorCharacter && !EditorCharacter->Character.StyleGroups().empty())
+	{
+		const auto& [Name, Styles] = EditorCharacter->Character.StyleGroups()[0];
+		if(!Styles().empty())
+		{
+			Q_EMIT StyleSelected(Styles()[0].Name);
+			RefreshStyleTree();
+			return;
+		}
+	}
+	
+	Q_EMIT StyleSelected(u8"");
+	RefreshStyleTree();
 }
