@@ -139,7 +139,7 @@ void RigSlotsPanel::AddSlotButtonClicked()
 			return;
 		}
 	
-		EditorRig->Slots.Append(RigSlot{.Name = NewName});
+		EditorRig->Slots.EmplaceAppend(RigSlot{.Name = NewName});
 		SelectedSlotName = NewName;
 		SelectedStateName.clear();
 		RefreshSlotsTree();
@@ -175,7 +175,7 @@ void RigSlotsPanel::AddStateButtonClicked()
 			return;
 		}
 	
-		SelectedSlot->States.Append(RigSlotState{.Name = NewName});
+		SelectedSlot->States.EmplaceAppend(RigSlotState{.Name = NewName});
 		SelectedStateName = NewName;
 		RefreshSlotsTree();
 		Q_EMIT RigChanged();

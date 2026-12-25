@@ -39,7 +39,7 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	});
 	connect(QtUi->stylesPanel, &StylesPanel::StyleSelected, this, [this](StrIdRef StyleName)
 	{
-			QtUi->styleLayersPanel->SetCharacterStyle(EditorCharacter ? &*EditorCharacter : nullptr, StyleName);
+			QtUi->styleLayersPanel->SetCharacterStyle(&EditorCharacter, StyleName);
 	});
 	connect(QtUi->rigPanel, &RigPanel::RigChanged, QtUi->styleLayersPanel, &StyleLayersPanel::RefreshStyleLayers);
 	connect(QtUi->rigSlotsPanel, &RigSlotsPanel::RigChanged, QtUi->styleLayersPanel, &StyleLayersPanel::RefreshStyleLayers);
@@ -59,20 +59,41 @@ void CharacterEditorWindow::OpenCharacter()
 	{
 		Items.append(ToQString(Name));
 	}
+	
+	Seat& PreviewSeat = QtUi->centralwidget->GetSeat();
 
 	bool Accepted = false;
 	const QString OpenedCharacter = QInputDialog::getItem(this, "Open Character", "Character:", Items, 0, false, &Accepted);
 	if(Accepted && !OpenedCharacter.isEmpty())
 	{
-		EditorCharacter = CharacterEditorObj::Open(ToStr(OpenedCharacter));
+		const Str OpenedCharacterStr = ToStr(OpenedCharacter);
+		EditorCharacter = CharacterEditorObj::Open(OpenedCharacterStr);
 		
-		QtUi->rigPanel->SetCharacter(&*EditorCharacter, StrId());
-		QtUi->rigSlotsPanel->SetRig(&EditorCharacter->Character.LocalRig);
-		QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
-		QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, StrId());
+		if(const std::optional<FilePath> Folder = GetCharacterFolder(OpenedCharacterStr))
+		{
+			PreviewSeat.SetCharacter(EditorCharacter.Character, *Folder);
+				
+			QtUi->rigPanel->SetCharacter(&EditorCharacter, StrId());
+			QtUi->rigSlotsPanel->SetRig(&EditorCharacter.Character.LocalRig);
+			QtUi->stylesPanel->SetCharacter(&EditorCharacter);
+			QtUi->styleLayersPanel->SetCharacterStyle(&EditorCharacter, StrId());
+
+			setWindowTitle("Character Editor - " + OpenedCharacter);
+			statusBar()->showMessage(QString("Opened %1").arg(OpenedCharacter));
+			return;
+		}
 		
-		setWindowTitle("Character Editor - " + OpenedCharacter);
-		statusBar()->showMessage(QString("Opened %1").arg(OpenedCharacter));
+		// Couldn't make the character, clear and exit.
+		const QString ErrorStr = QString("Failed to open character %1").arg(OpenedCharacter);
+		ERROR_("%s", ToStr(ErrorStr).c_str());
+		statusBar()->showMessage(ErrorStr);
+		PreviewSeat.ClearCharacter();
+		QtUi->rigPanel->SetCharacter(nullptr, StrId());
+		QtUi->rigSlotsPanel->SetRig(nullptr);
+		QtUi->stylesPanel->SetCharacter(nullptr);
+		QtUi->styleLayersPanel->SetCharacterStyle(nullptr, StrId());
+	
+		setWindowTitle("Character Editor");
 	}
 }
 
@@ -114,10 +135,13 @@ void CharacterEditorWindow::NewCharacter()
 	
 	EditorCharacter = CharacterEditorObj::New(CharacterName);	
 	
-	QtUi->rigPanel->SetCharacter(&*EditorCharacter, DefaultLayerName);
-	QtUi->rigSlotsPanel->SetRig(&EditorCharacter->Character.LocalRig);
-	QtUi->stylesPanel->SetCharacter(&*EditorCharacter);
-	QtUi->styleLayersPanel->SetCharacterStyle(&*EditorCharacter, DefaultStyleName);
+	Seat& PreviewSeat = QtUi->centralwidget->GetSeat();
+	PreviewSeat.SetCharacter(EditorCharacter.Character, *Folder);
+	
+	QtUi->rigPanel->SetCharacter(&EditorCharacter, DefaultLayerName);
+	QtUi->rigSlotsPanel->SetRig(&EditorCharacter.Character.LocalRig);
+	QtUi->stylesPanel->SetCharacter(&EditorCharacter);
+	QtUi->styleLayersPanel->SetCharacterStyle(&EditorCharacter, DefaultStyleName);
 	
 	setWindowTitle("Character Editor - " + ToQString(CharacterName));
 	
@@ -126,11 +150,11 @@ void CharacterEditorWindow::NewCharacter()
 
 void CharacterEditorWindow::SaveCharacter() const
 {
-	if(EditorCharacter)
+	if(!EditorCharacter.Name.empty())
 	{
-		if(EditorCharacter->Save())
+		if(EditorCharacter.Save())
 		{
-			statusBar()->showMessage("Saved " + ToQString(EditorCharacter->Name));
+			statusBar()->showMessage("Saved " + ToQString(EditorCharacter.Name));
 		} 
 		else
 		{

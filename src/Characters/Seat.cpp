@@ -1,0 +1,64 @@
+// Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
+#include "PCH.h"
+#include "Characters/Seat.h"
+
+#include <obs.h>
+
+using namespace CharacterControlOBS;
+void Seat::SetCharacter(CharacterFileRef SourceFile, FilePathRef SourceFolder)
+{
+	auto NewInstance = std::make_unique<CharacterInstance>(SourceFile, SourceFolder);
+	MaxResolution = NewInstance->GetMaxResolution();
+	
+	// Make sure the incoming instance matches the current attribute state
+	NewInstance->ResolveAsync(Attributes);
+	
+	// Technically could be rendering right now, probably should handle this better
+	obs_enter_graphics();
+	InstanceRenderThread = std::move(NewInstance);
+	obs_leave_graphics();
+}
+
+void Seat::ClearCharacter()
+{
+	obs_enter_graphics();
+	MaxResolution = b2Vec2_zero;
+	InstanceRenderThread = nullptr;
+	obs_leave_graphics();
+}
+
+void Seat::Render(const gs_effect_t* Effect, const b2Vec2& FrameResolution) const
+{
+	if(InstanceRenderThread && (MaxResolution.x > 0 && MaxResolution.y > 0))
+	{
+		gs_matrix_push();
+		
+		// Figure out how much to scale to fit inside the dimensions
+		auto ScaledDimensions = b2Vec2{FrameResolution.x / MaxResolution.x, FrameResolution.y / MaxResolution.y};
+		if(ScaleToFrame != ScaleToFramePolicy::FitToFrame)
+		{
+			if(ScaleToFrame == ScaleToFramePolicy::FitKeepAspectRatio)
+			{
+				// Default behavior: keep aspect ratio and fit the largest dimension inside the frame.
+				ScaledDimensions.x = ScaledDimensions.y = std::min(ScaledDimensions.x, ScaledDimensions.y);
+			}
+			else
+			{
+				// Alternate: Keep aspect ratio and fit the largest dimension inside the frame. This may make the
+				// frame skip a bit
+				ScaledDimensions.x = ScaledDimensions.y = std::max(ScaledDimensions.x, ScaledDimensions.y);
+			}
+			
+			auto OffsetFromMin = b2Vec2 {MaxResolution.x * ScaledDimensions.x, MaxResolution.y * ScaledDimensions.y};
+		
+			// Translate to the bottom left corner
+			gs_matrix_translate3f((FrameResolution.x - OffsetFromMin.x) / 2, (FrameResolution.y - OffsetFromMin.y) / 2, 0.0f);
+		}
+		
+		gs_matrix_scale3f(ScaledDimensions.x, ScaledDimensions.y, 1.0f);
+		
+		InstanceRenderThread->Render(Effect);
+
+		gs_matrix_pop();
+	}
+}

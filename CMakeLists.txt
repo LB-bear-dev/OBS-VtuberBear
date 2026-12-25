@@ -80,12 +80,12 @@ target_compile_definitions(
 
 target_compile_options(
   ${CMAKE_PROJECT_NAME}
-  PRIVATE /sdl /w34062 $<$<NOT:$<CONFIG:Debug>>:/guard:cf> $<$<NOT:$<CONFIG:Debug>>:/guard:ehcont>
+  PRIVATE /sdl /w34062 $<$<NOT:$<CONFIG:Debug>>:/guard:cf>
 )
 
 target_link_options(
   ${CMAKE_PROJECT_NAME}
-  PRIVATE /CETCOMPAT /IGNORE:4099 $<$<NOT:$<CONFIG:Debug>>:/GUARD:CF> $<$<NOT:$<CONFIG:Debug>>:/GUARD:EHCONT>
+  PRIVATE /CETCOMPAT /IGNORE:4099 $<$<NOT:$<CONFIG:Debug>>:/GUARD:CF>
 )
 
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES CXX_STANDARD 23)
@@ -111,6 +111,8 @@ target_sources(
     src/Characters/CharacterInstance.cpp
     src/Characters/CharacterInstance.h
     src/Characters/CharacterSource.h
+    src/Characters/Seat.cpp
+    src/Characters/Seat.h
     src/Editor/CharacterEditor.cpp
     src/Editor/CharacterEditor.h
     src/Editor/CharacterEditorObj.cpp

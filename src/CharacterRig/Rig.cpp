@@ -62,7 +62,7 @@ bool Rig::Save(FilePathRef Path) const
 	return true;
 }
 
-SlotStateMap Rig::EvaluateSlots(const AttributeMap& Attributes) const
+SlotStateMap Rig::EvaluateSlots(const AttributeList& Attributes) const
 {
 	SlotStateMap ActiveStates;
 

@@ -26,6 +26,6 @@ private:
 	void SaveCharacter() const;
 
 	std::unique_ptr<Ui::CharacterEditorWindow> QtUi;
-	std::optional<CharacterEditorObj> EditorCharacter;
+	CharacterEditorObj EditorCharacter;
 };
 }

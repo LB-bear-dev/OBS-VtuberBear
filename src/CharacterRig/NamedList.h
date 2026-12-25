@@ -10,15 +10,19 @@
 
 namespace CharacterControlOBS
 {
+// Simple vector of items that are assumed to contain a Str called "Name". Can use like a const
+// vector or lookup by name like a map. For smallish lists performance shouldn't matter
 template<typename T>
 class NamedList
 {
 public:
+	// Get const access to all the vector stuff
 	const std::vector<T>& operator()() const
 	{
 		return Items;
 	}
-
+	
+	// Pattern for allowing iterators to work on these, like for(auto item : items)
 	auto begin()
 	{
 		return Items.begin();
@@ -38,8 +42,9 @@ public:
 	{
 		return Items.end();
 	}
-
-	T* Find(StrIdRef Name)
+	
+private:
+	const T* FindInternal(StrIdRef Name) const
 	{
 		const auto FoundItem = std::ranges::find_if(Items.begin(), Items.end(),
 			[&Name](const T& Item)
@@ -54,21 +59,19 @@ public:
 
 		return nullptr;
 	}
+	
+public:
 
+	// Name based lookup
 	const T* Find(StrIdRef Name) const
 	{
-		const auto FoundItem = std::ranges::find_if(Items.begin(), Items.end(),
-			[&Name](const T& Item)
-			{
-				return Item.Name == Name;
-			});
-
-		if(FoundItem != Items.end())
-		{
-			return &*FoundItem;
-		}
-
-		return nullptr;
+		return FindInternal(Name);
+	}
+	
+	// Name based lookup
+	T* Find(StrIdRef Name)
+	{
+		return const_cast<T*>(FindInternal(Name));
 	}
 
 	// Get the index specifically
@@ -78,7 +81,7 @@ public:
 		return FoundItem ? static_cast<int>(std::distance(Items.data(), FoundItem)) : -1;
 	}
 
-	// Inserts an item at this point in the list
+	// Inserts an item at this point in the list. Also makes sure the item has a name that is unique
 	int Add(int Index, StrIdRef Prefix)
 	{
 		// sanitize
@@ -91,7 +94,8 @@ public:
 		return Index;
 	}
 
-	bool Append(T Item)
+	// Puts the item at the end of the vector, if the item has a unique name
+	bool EmplaceAppend(T&& Item)
 	{
 		if(Find(Item.Name))
 		{
@@ -116,19 +120,14 @@ public:
 		return true;
 	}
 	
+	// Name based 
 	bool RemoveAt(StrIdRef Name)
 	{
-		int Index = IndexOf(Name);
-		if(!IndexInBounds(Index))
-		{
-			ERROR_("Index %d out of bounds, cannot remove", Index);
-			return false;
-		}
-
-		Items.erase(Items.begin() + Index);
-		return true;
+		const int Index = IndexOf(Name);
+		return RemoveAt(Index);
 	}
 
+	// Allows changing a name in the list, as long as it is unique
 	bool Rename(StrIdRef OldName, StrIdRef NewName)
 	{
 		T* RenamedItem = Find(OldName);
@@ -199,6 +198,18 @@ private:
 	std::vector<T> Items;
 
 	friend struct glz::meta<NamedList>;
+};
+
+// Idea is this lets you have a fixed list that doesn't change, but the items themselves are still mutable
+template<typename T>
+class NamedListView : public NamedList<T>
+{
+	int Add(int Index, StrIdRef Prefix) = delete;
+	bool EmplaceAppend(T&& Item) = delete;
+	bool RemoveAt(int Index) = delete;
+	bool RemoveAt(StrIdRef Name) = delete;
+	bool Rename(StrIdRef OldName, StrIdRef NewName) = delete;
+	bool Move(int Index, int NewIndex) = delete;
 };
 }
 

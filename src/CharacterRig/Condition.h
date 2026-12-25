@@ -47,7 +47,7 @@ struct Comparison
 	StrId Attribute;
 
 
-	bool Evaluate(const AttributeMap& Attributes) const;
+	bool Evaluate(const AttributeList& Attributes) const;
 
 	bool operator==(const Comparison&) const = default;
 };
@@ -72,7 +72,7 @@ struct Condition
 	std::vector<TextComparison> Texts;
 	std::vector<Condition> Groups;
 
-	bool Evaluate(const AttributeMap& Attributes) const;
+	bool Evaluate(const AttributeList& Attributes) const;
 
 	bool operator==(const Condition&) const = default;
 };

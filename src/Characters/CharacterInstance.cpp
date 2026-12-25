@@ -3,37 +3,19 @@
 #include "Characters/CharacterInstance.h"
 
 #include <cassert>
+#include <obs.h>
 #include <ranges>
 
 #include "CharacterRig/CharacterFile.h"
 
 using namespace CharacterControlOBS;
 
-std::optional<CharacterInstance> CharacterInstance::Load(std::shared_ptr<const CharacterFile> SourceFile, FilePath SourceFolder)
-{
-	if(SourceFile && !SourceFolder.empty())
-	{
-		return CharacterInstance(std::move(SourceFile), std::move(SourceFolder));
-	}
-
-	return {};
-}
-
-CharacterInstance::CharacterInstance(std::shared_ptr<const CharacterFile> SourceFile, FilePath SourceFolder)
-	: CharacterSourceFile(std::move(SourceFile)), Folder(std::move(SourceFolder))
-{
-	// We're assuming the only place this can get setup has already validated for null
-	assert(CharacterSourceFile != nullptr);
-	
-	// Add each layer on the rig to the resolved layers list and setup the parent relationships
-	for(const RigLayer& Rig : CharacterSourceFile->LocalRig.Layers)
-	{
-		Layers.Append(ResolvedLayer{.Name = Rig.Name, .Parent = Rig.Parent});
-	}
-	
+CharacterInstance::CharacterInstance(const CharacterFile& SourceFile, const FilePathRef SourceFolder)
+	: CharacterSourceFile(SourceFile), Folder(SourceFolder)
+{	
 	// Preload all of the images we will need from all slot images in all layers for
 	// every style.
-	for(const StyleGroup& Group : CharacterSourceFile->StyleGroups)
+	for(const StyleGroup& Group : CharacterSourceFile.StyleGroups)
 	{
 		for(const Style& Style : Group.Styles)
 		{
@@ -48,48 +30,27 @@ CharacterInstance::CharacterInstance(std::shared_ptr<const CharacterFile> Source
 				}
 			}
 		}
-	}}
+	}
+}
 
-void CharacterInstance::Update(const AttributeMap& Attributes)
-{	
-	// Clear what was set last update for the image pivot and render image
-	for(ResolvedLayer& Layer : Layers)
-	{
-		Layer.Pivot.reset();
-		Layer.Image = nullptr;
-		Layer.RenderImage = nullptr;
-	}
-	
-	// Run all the conditions against all the styles and slots in this character independently
-	const std::vector<const Style*> ActiveStyles = CharacterSourceFile->EvaluateStyles(Attributes);
-	const SlotStateMap ActiveSlots = CharacterSourceFile->LocalRig.EvaluateSlots(Attributes);
-	
-	// Active styles comes in sorted most important first, so for each active style, 
-	// for each layer it owns, fill in which image it should be if it exists
-	for(const Style* ActiveStyle : ActiveStyles)
-	{
-		for(const auto& [ActiveLayerName, ActiveLayer] : ActiveStyle->Layers)
-		{
-			// The first style that has a layer which results in a usable image takes the layer.
-			if(ResolvedLayer* FoundLayer = Layers.Find(ActiveLayerName))
-			{
-				
-				if(FoundLayer->RenderImage == nullptr || !FoundLayer->RenderImage->IsValid())
-				{
-					FoundLayer->Pivot = ActiveLayer.Pivot;
-					FoundLayer->Image = ActiveLayer.FindImage(ActiveSlots);
-					if(FoundLayer->Image != nullptr)
-					{						
-						FoundLayer->RenderImage = Images.FindLayer(Folder / FoundLayer->Image->File, FoundLayer->Image->Layer);
-					}
-				}
-			}
-		}
-	}
+void CharacterInstance::MoveResolvedLayersAsync(ResolvedLayerList&& NewState)
+{
+	// This is a render thread resource, so we need to coordinate
+	obs_enter_graphics();
+	ResolvedLayers = std::move(NewState);
+	obs_leave_graphics();
+}
+
+void CharacterInstance::ResolveAsync(const AttributeList& Attributes)
+{
+	MoveResolvedLayersAsync(ResolveLayersAsync(Attributes));
 }
 
 void CharacterInstance::Render(const gs_effect_t* Effect) const
 {
+	constexpr float DebugMarkerColor[] {0.0f, 0.5f, 0.5f, 1.0f};
+	gs_debug_marker_begin_format(DebugMarkerColor, "Character %s", Folder.filename().u8string().c_str());
+	
 	const bool Previous = gs_framebuffer_srgb_enabled();
 	gs_enable_framebuffer_srgb(true);
 
@@ -98,7 +59,7 @@ void CharacterInstance::Render(const gs_effect_t* Effect) const
 
 	// Layers are already in Z order
 	gs_eparam_t* ImageParam = gs_effect_get_param_by_name(Effect, "image");
-	for(const ResolvedLayer& Layer : Layers)
+	for(const ResolvedLayer& Layer : ResolvedLayers)
 	{
 		if(Layer.RenderImage && Layer.RenderImage->IsValid())
 		{
@@ -113,4 +74,49 @@ void CharacterInstance::Render(const gs_effect_t* Effect) const
 
 	gs_blend_state_pop();
 	gs_enable_framebuffer_srgb(Previous);
+
+	gs_debug_marker_end();
+}
+
+b2Vec2 CharacterInstance::GetMaxResolution() const
+{
+	return Images.GetMaxResolution();
+}
+
+ResolvedLayerList CharacterInstance::ResolveLayersAsync(const AttributeList& Attributes) const
+{
+	ResolvedLayerList NewResolvedLayers;
+
+	// Add each layer on the rig to the resolved layers list and setup the parent relationships
+	for(const RigLayer& Layer : CharacterSourceFile.LocalRig.Layers)
+	{
+		NewResolvedLayers.EmplaceAppend(ResolvedLayer{.Name = Layer.Name, .Parent = Layer.Parent});
+	}
+
+	// Run all the conditions against all the styles and slots in this character independently
+	const std::vector<const Style*> ActiveStyles = CharacterSourceFile.EvaluateStyles(Attributes);
+	const SlotStateMap ActiveSlots = CharacterSourceFile.LocalRig.EvaluateSlots(Attributes);
+
+	// Active styles comes in sorted most important first, so for each active style, 
+	// for each layer it owns, fill in which image it should be if it exists
+	for(const Style* ActiveStyle : ActiveStyles)
+	{
+		for(const auto& [ActiveLayerName, ActiveLayer] : ActiveStyle->Layers)
+		{
+			// The first style that has a layer which results in a usable image takes the layer.
+			if(ResolvedLayer* FoundLayer = NewResolvedLayers.Find(ActiveLayerName))
+			{
+				if(FoundLayer->RenderImage == nullptr || !FoundLayer->RenderImage->IsValid())
+				{
+					FoundLayer->Pivot = ActiveLayer.Pivot;
+					if(const StyleImage* Image = ActiveLayer.FindImage(ActiveSlots))
+					{
+						FoundLayer->RenderImage = Images.FindLayer(Folder / Image->File, Image->Layer);
+					}
+				}
+			}
+		}
+	}
+
+	return NewResolvedLayers;
 }

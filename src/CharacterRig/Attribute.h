@@ -3,6 +3,8 @@
 #include <memory>
 #include <unordered_map>
 #include <variant>
+
+#include "NamedList.h"
 #include "CharacterControlCore/CoreTypes.h"
 
 namespace CharacterControlOBS
@@ -12,6 +14,8 @@ namespace CharacterControlOBS
 class Attribute
 {
 public:
+	StrId Name;
+	
 	// Holds some value that takes up 8 bits
 	using Value = std::variant<bool, double, Str>;
 
@@ -40,5 +44,6 @@ private:
 	Value Current;
 };
 
-using AttributeMap = std::unordered_map<StrId, std::unique_ptr<Attribute>>;
+using AttributeList = NamedList<Attribute>;
+using AttributeListView = NamedListView<Attribute>;
 }

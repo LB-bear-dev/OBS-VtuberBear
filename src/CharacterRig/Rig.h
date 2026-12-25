@@ -69,7 +69,7 @@ struct Rig
 	bool Save(FilePathRef Path) const;
 
 	// Figure out which slots should be set on which layers, based on the attributes this rig has set on it
-	SlotStateMap EvaluateSlots(const AttributeMap& Attributes) const;
+	SlotStateMap EvaluateSlots(const AttributeList& Attributes) const;
 	
 	bool operator==(const Rig&) const = default;
 };

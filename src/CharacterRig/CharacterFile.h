@@ -68,10 +68,11 @@ struct CharacterFile
 
 	// Evaluate each logic statement that activates each style, and return a priority ordered
 	// list of styles who meet all of their conditions
-	std::vector<const Style*> EvaluateStyles(const AttributeMap& Attributes) const;
+	std::vector<const Style*> EvaluateStyles(const AttributeList& Attributes) const;
 
 	bool operator==(const CharacterFile&) const = default;
 };
+using CharacterFileRef = const CharacterFile&;
 
 std::shared_ptr<const CharacterFile> FindCharacterByName(StrRef Name);
 

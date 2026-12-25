@@ -141,7 +141,7 @@ void RigPanel::AddLayerClicked()
 		return;
 	}
 	
-	EditorCharacter->Character.LocalRig.Layers.Append(RigLayer{.Name = NewName});
+	EditorCharacter->Character.LocalRig.Layers.EmplaceAppend(RigLayer{.Name = NewName});
 	
 	// Move the new layer to the selected row
 	EditorCharacter->Character.LocalRig.Layers.Move(Count, Row == -1 ? Count : Count - Row);

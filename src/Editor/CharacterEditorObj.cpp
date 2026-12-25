@@ -27,7 +27,7 @@ CharacterEditorObj CharacterEditorObj::Open(StrRef CharacterName)
 		{
 			RigDoc.Data = Rig::Load(RigFilePath(*Folder, RigDoc.Name));
 		}
-		EditorCharacter.Rigs.Append(std::move(RigDoc));
+		EditorCharacter.Rigs.EmplaceAppend(std::move(RigDoc));
 	}
 
 	return EditorCharacter;
@@ -41,7 +41,7 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	// This is the minimum amount of setup to get a single image to show up.
 	RigLayer DefaultLayer;
 	DefaultLayer.Name = DefaultLayerName;
-	EditorCharacter.Character.LocalRig.Layers.Append(std::move(DefaultLayer));
+	EditorCharacter.Character.LocalRig.Layers.EmplaceAppend(std::move(DefaultLayer));
 	
 	Style NewStyle;
 	NewStyle.Name = DefaultStyleName;
@@ -50,8 +50,8 @@ CharacterEditorObj CharacterEditorObj::New(StrRef CharacterName)
 	
 	StyleGroup NewStyleGroup;
 	NewStyleGroup.Name = DefaultGroupStyleName;
-	NewStyleGroup.Styles.Append(std::move(NewStyle));
-	EditorCharacter.Character.StyleGroups.Append(std::move(NewStyleGroup));
+	NewStyleGroup.Styles.EmplaceAppend(std::move(NewStyle));
+	EditorCharacter.Character.StyleGroups.EmplaceAppend(std::move(NewStyleGroup));
 	
 	return EditorCharacter;
 }

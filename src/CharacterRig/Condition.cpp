@@ -56,7 +56,7 @@ bool Compare(const Str& Current, const Str& Expected, const TextOperator Op)
 }
 
 template<typename T>
-bool AllTrue(const std::vector<T>& Children, const AttributeMap& Attributes)
+bool AllTrue(const std::vector<T>& Children, const AttributeList& Attributes)
 {
 	return std::ranges::all_of(Children,
 		[&Attributes](const T& Child)
@@ -66,7 +66,7 @@ bool AllTrue(const std::vector<T>& Children, const AttributeMap& Attributes)
 }
 
 template<typename T>
-bool AnyTrue(const std::vector<T>& Children, const AttributeMap& Attributes)
+bool AnyTrue(const std::vector<T>& Children, const AttributeList& Attributes)
 {
 	return std::ranges::any_of(Children,
 		[&Attributes](const T& Child)
@@ -77,11 +77,11 @@ bool AnyTrue(const std::vector<T>& Children, const AttributeMap& Attributes)
 }
 
 template<typename T, typename OperatorType>
-bool Comparison<T, OperatorType>::Evaluate(const AttributeMap& Attributes) const
+bool Comparison<T, OperatorType>::Evaluate(const AttributeList& Attributes) const
 {
-	if(const auto Found = Attributes.find(Attribute); Found != Attributes.end() && Found->second != nullptr)
+	if(const auto Found = Attributes.Find(Attribute); Found != nullptr && Found->Get<T>() != nullptr)
 	{
-		const T* Current = Found->second->Get<T>();
+		const T* Current = Found->Get<T>();
 		return Current != nullptr && Compare(*Current, Value, Op);
 	}
 
@@ -92,7 +92,7 @@ template struct Comparison<bool, BoolOperator>;
 template struct Comparison<double, NumberOperator>;
 template struct Comparison<Str, TextOperator>;
 
-bool Condition::Evaluate(const AttributeMap& Attributes) const
+bool Condition::Evaluate(const AttributeList& Attributes) const
 {
 	switch(Op)
 	{
