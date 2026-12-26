@@ -22,6 +22,8 @@ public:
 		return Items;
 	}
 	
+	T& operator[](int Index) { return Items[Index];	}
+	
 	// Pattern for allowing iterators to work on these, like for(auto item : items)
 	auto begin()
 	{
@@ -130,6 +132,12 @@ public:
 	// Allows changing a name in the list, as long as it is unique
 	bool Rename(StrIdRef OldName, StrIdRef NewName)
 	{
+		// Trivial case, just exit if we are renaming to the same thing we already are
+		if(OldName == NewName)
+		{
+			return true;
+		}
+		
 		T* RenamedItem = Find(OldName);
 		if(!RenamedItem)
 		{
@@ -166,15 +174,15 @@ public:
 		Items.insert(Items.begin() + NewIndex, std::move(Item));
 		return true;
 	}
-
-	bool operator==(const NamedList&) const = default;
-
-private:
+	
 	bool IndexInBounds(int Index) const
 	{
 		return Index >= 0 && static_cast<size_t>(Index) < std::size(Items);
 	}
 
+	bool operator==(const NamedList&) const = default;
+
+private:
 	// Look for the first name like "Prefix X" where X is a number we don't have yet
 	StrId FindUnusedName(StrIdRef Prefix) const
 	{

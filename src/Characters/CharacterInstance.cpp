@@ -1,10 +1,7 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
-#include "PCH.h"
 #include "Characters/CharacterInstance.h"
 
-#include <cassert>
 #include <obs.h>
-#include <ranges>
 
 #include "CharacterRig/CharacterFile.h"
 
@@ -32,17 +29,13 @@ CharacterInstance::CharacterInstance(const CharacterFile& SourceFile) : Characte
 	}
 }
 
-void CharacterInstance::MoveResolvedLayersAsync(ResolvedLayerList&& NewState)
+void CharacterInstance::ResolveAsync(const AttributeList& Attributes)
 {
-	// This is a render thread resource, so we need to coordinate
+	ResolvedLayerList NewState = ResolveLayersAsync(Attributes);
+	
 	obs_enter_graphics();
 	ResolvedLayers = std::move(NewState);
 	obs_leave_graphics();
-}
-
-void CharacterInstance::ResolveAsync(const AttributeList& Attributes)
-{
-	MoveResolvedLayersAsync(ResolveLayersAsync(Attributes));
 }
 
 void CharacterInstance::Render(const gs_effect_t* Effect) const

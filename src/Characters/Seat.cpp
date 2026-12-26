@@ -1,5 +1,4 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
-#include "PCH.h"
 #include "Characters/Seat.h"
 
 #include <obs.h>
@@ -15,7 +14,7 @@ void Seat::SetCharacter(CharacterFileRef SourceFile)
 	
 	// Technically could be rendering right now, probably should handle this better
 	obs_enter_graphics();
-	InstanceRenderThread = std::move(NewInstance);
+	RenderThreadInstance = std::move(NewInstance);
 	obs_leave_graphics();
 }
 
@@ -23,13 +22,24 @@ void Seat::ClearCharacter()
 {
 	obs_enter_graphics();
 	MaxResolution = b2Vec2_zero;
-	InstanceRenderThread = nullptr;
+	RenderThreadInstance = nullptr;
 	obs_leave_graphics();
+}
+
+// ReSharper disable once CppPassValueParameterByConstReference
+// Passing by value is intentional as we want the copy
+void Seat::SetAttributes(AttributeList NewAttributes)
+{
+	Attributes = std::move(NewAttributes);
+	if(RenderThreadInstance)
+	{
+		RenderThreadInstance->ResolveAsync(Attributes);
+	}
 }
 
 void Seat::Render(const gs_effect_t* Effect, const b2Vec2& FrameResolution) const
 {
-	if(InstanceRenderThread && (MaxResolution.x > 0 && MaxResolution.y > 0))
+	if(RenderThreadInstance && (MaxResolution.x > 0 && MaxResolution.y > 0))
 	{
 		gs_matrix_push();
 		
@@ -57,7 +67,7 @@ void Seat::Render(const gs_effect_t* Effect, const b2Vec2& FrameResolution) cons
 		
 		gs_matrix_scale3f(ScaledDimensions.x, ScaledDimensions.y, 1.0f);
 		
-		InstanceRenderThread->Render(Effect);
+		RenderThreadInstance->Render(Effect);
 
 		gs_matrix_pop();
 	}

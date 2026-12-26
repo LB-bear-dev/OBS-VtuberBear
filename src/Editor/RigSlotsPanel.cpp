@@ -4,7 +4,6 @@
 #include <QInputDialog>
 
 #include "CharacterEditorObj.h"
-#include "PCH.h"
 #include "Strings.h"
 #include "ui_RigSlotsPanel.h"
 #include "CharacterRig/Rig.h"

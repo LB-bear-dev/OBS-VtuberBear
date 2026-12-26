@@ -3,7 +3,6 @@
 
 #include <ObjectArray.h>
 
-#include "PCH.h"
 #include "ui_StylesPanel.h"
 #include "Editor/CharacterEditorObj.h"
 #include "Editor/Strings.h"

@@ -1,5 +1,4 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
-#include "PCH.h"
 #include <obs-module.h>
 #include "plugin-macros.h"
 #include "Editor/CharacterEditor.h"

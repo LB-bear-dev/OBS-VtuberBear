@@ -48,10 +48,6 @@ private:
 	// Does all of the work to produce the list of images in order they need to be drawn in, based on running
 	// the rules in the Character file against the current attribute.
 	ResolvedLayerList ResolveLayersAsync(const AttributeList& Attributes) const;
-
-	// We want to hand off the state once we build it. Needs to be synchronized since this can happen off the
-	// render thread.
-	void MoveResolvedLayersAsync(ResolvedLayerList&& NewState);
 	
 	// Data loaded from disk that dictactes what images should show when that conditions are true. The data in here
 	// isn't a lot so we copy it to avoid weirdness in case the character source is being edited at the same time.

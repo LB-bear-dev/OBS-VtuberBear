@@ -9,7 +9,6 @@
 #include <QtWidgets/QMessageBox>
 #include <util/base.h>
 
-#include "PCH.h"
 #include "Strings.h"
 #include "ui_StyleLayersPanel.h"
 #include "CharacterControlCore/Messaging.h"

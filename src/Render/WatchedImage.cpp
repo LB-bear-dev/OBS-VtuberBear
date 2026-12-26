@@ -506,7 +506,7 @@ void CharacterControlRender::CharacterImageLibrary::AddImageLibrary(FilePathRef 
 	// If this already exists in the global library, don't load it again
 	if(const auto Library = LoadedImageLibraries.find(Path); Library != LoadedImageLibraries.end())
 	{
-		if(const auto Ptr = Library->second.lock())
+		if(const auto Ptr = Library->second.lock(); Ptr && Ptr->IsCurrent())
 		{
 			ImageLibraries.push_back(Ptr);
 			return;

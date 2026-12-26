@@ -113,6 +113,12 @@ target_sources(
     src/Characters/CharacterSource.h
     src/Characters/Seat.cpp
     src/Characters/Seat.h
+    src/Editor/AttributeRow.cpp
+    src/Editor/AttributeRow.h
+    src/Editor/AttributeRow.ui
+    src/Editor/AttributesPanel.cpp
+    src/Editor/AttributesPanel.h
+    src/Editor/AttributesPanel.ui
     src/Editor/CharacterEditor.cpp
     src/Editor/CharacterEditor.h
     src/Editor/CharacterEditorObj.cpp

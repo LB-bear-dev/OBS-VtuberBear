@@ -1,5 +1,4 @@
 ﻿// Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
-#include "PCH.h"
 #include "Editor/CharacterEditor.h"
 #include <QtCore/QPointer>
 #include <obs-frontend-api.h>

@@ -19,7 +19,7 @@ public:
 	// Holds some value that takes up 8 bits
 	using Value = std::variant<bool, double, Str>;
 
-	explicit Attribute(Value Default);
+	explicit Attribute(Value Default = false);
 
 	// Maps this attribute's type with its string name
 	const char* GetTypeName() const;
@@ -36,6 +36,11 @@ public:
 
 	// Sets the value
 	bool Set(const Value& NewValue);
+	
+	// Set which allows you to change the type. Generally speaking I'm marking as 
+	// "unsafe" because it's really only for editor code. At runtime providers shouldn't
+	// call this as the compare functions assume a type.
+	void SetUnsafe(const Value& NewValue);
 
 	// Maps the actual type with its string name
 	static const char* GetTypeName(const Value& Val);

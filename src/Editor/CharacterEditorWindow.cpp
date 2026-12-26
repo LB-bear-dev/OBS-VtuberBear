@@ -5,9 +5,9 @@
 #include <QtWidgets/QInputDialog>
 #include <QtWidgets/QStatusBar>
 
-#include "PCH.h"
 #include "ui_CharacterEditorWindow.h"
 #include "CharacterRig/PathRules.h"
+#include "Editor/AttributesPanel.h"
 #include "Editor/RigPanel.h"
 #include "Editor/RigSlotsPanel.h"
 #include "Editor/StylesPanel.h"
@@ -21,6 +21,8 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	: QMainWindow(Parent), QtUi(std::make_unique<Ui::CharacterEditorWindow>())
 {
 	QtUi->setupUi(this);
+	setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
+	setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
 
 	connect(QtUi->actionOpenCharacter, &QAction::triggered, this, &CharacterEditorWindow::OpenCharacter);
 	connect(QtUi->actionSaveCharacter, &QAction::triggered, this, &CharacterEditorWindow::SaveCharacter);
@@ -36,6 +38,14 @@ CharacterEditorWindow::CharacterEditorWindow(QWidget* Parent)
 	connect(QtUi->styleLayersPanel, &StyleLayersPanel::StatusMessage, this, [this](const QString& Message)
 	{
 		statusBar()->showMessage(Message);
+	});
+	connect(QtUi->attributesPanel, &AttributesPanel::StatusMessage, this, [this](const QString& Message)
+	{
+		statusBar()->showMessage(Message);
+	});
+	connect(QtUi->attributesPanel, &AttributesPanel::AttributesChanged, this, [this]()
+	{
+		QtUi->centralwidget->GetSeat().SetAttributes(QtUi->attributesPanel->GetAttributes());
 	});
 	connect(QtUi->stylesPanel, &StylesPanel::StyleSelected, this, [this](StrIdRef StyleName)
 	{

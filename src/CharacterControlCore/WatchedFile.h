@@ -63,6 +63,13 @@ public:
 	{
 		return File.get();
 	}
+	
+	bool IsCurrent() const
+	{
+		std::error_code Error;
+		const auto DiskTime = std::filesystem::last_write_time(Filename, Error);
+		return File && !Error && DiskTime == LastChangedTime;
+	}
 
 protected:
 	virtual bool UpdateInternal() = 0;

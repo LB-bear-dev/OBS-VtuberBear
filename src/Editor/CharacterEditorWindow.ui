@@ -97,6 +97,18 @@
    </attribute>
    <widget class="CharacterControlEditor::StyleLayersPanel" name="styleLayersPanel"/>
   </widget>
+  <widget class="QDockWidget" name="attributesDock">
+   <property name="features">
+    <set>QDockWidget::DockWidgetFloatable|QDockWidget::DockWidgetMovable</set>
+   </property>
+   <property name="windowTitle">
+    <string>Attributes</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>8</number>
+   </attribute>
+   <widget class="CharacterControlEditor::AttributesPanel" name="attributesPanel"/>
+  </widget>
   <action name="actionNewCharacter">
    <property name="text">
     <string>&amp;New Character...</string>
@@ -147,6 +159,11 @@
    <class>CharacterControlEditor::StyleLayersPanel</class>
    <extends>QWidget</extends>
    <header>Editor/StyleLayersPanel.h</header>
+  </customwidget>
+  <customwidget>
+   <class>CharacterControlEditor::AttributesPanel</class>
+   <extends>QWidget</extends>
+   <header>Editor/AttributesPanel.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

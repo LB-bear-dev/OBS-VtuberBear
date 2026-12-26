@@ -27,6 +27,11 @@ bool Attribute::Set(const Value& NewValue)
 	return true;
 }
 
+void Attribute::SetUnsafe(const Value& NewValue)
+{
+	Current = NewValue;
+}
+
 const char* Attribute::GetTypeName(const Value& Val)
 {
 	// @formatter:off

@@ -5,7 +5,6 @@
 #include <util/base.h>
 #include <CharacterControlCore/Messaging.h>
 
-#include "PCH.h"
 #include "ui_RigPanel.h"
 #include "Editor/CharacterEditorObj.h"
 #include "Editor/Strings.h"

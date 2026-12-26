@@ -2,10 +2,6 @@
 #include "Editor/CharacterEditorObj.h"
 #include "PCH.h"
 
-#include <util/base.h>
-
-#include "plugin-macros.h"
-#include "CharacterControlCore/Messaging.h"
 #include "CharacterRig/PathRules.h"
 
 using namespace CharacterControlEditor;

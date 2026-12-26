@@ -1,7 +1,6 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #pragma once
 #include <memory>
-#include <optional>
 #include <QtWidgets/QMainWindow>
 #include "Editor/CharacterEditorObj.h"
 

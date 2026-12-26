@@ -1,7 +1,5 @@
 // Copyright (C) 2026 LB-bear-dev <lb_burr@outlook.com>
 #pragma once
-#include <optional>
-#include <vector>
 #include "CharacterControlCore/CoreTypes.h"
 #include "CharacterRig/CharacterFile.h"
 #include "CharacterRig/NamedList.h"
